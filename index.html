@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clinic Rx</title><style>
+body{font-family:Segoe UI,Arial;margin:0;background:#f2f4f6}nav{background:#1d4e5f;padding:6px}
+button{padding:7px 12px;margin:2px;cursor:pointer}input,select{padding:5px;margin:2px}
+section{display:none;padding:12px}section.on{display:block}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:5px;text-align:left}
+#sheet{background:#fff;width:210mm;min-height:296mm;padding:10mm;margin:10px auto;box-sizing:border-box;display:flex;flex-direction:column}
+#hdr{border-bottom:2px solid #000;white-space:pre-wrap}#ftr{border-top:2px solid #000;margin-top:auto;white-space:pre-wrap}
+@media print{nav,.np{display:none!important}body{background:#fff}section{padding:0}#sheet{margin:0}@page{size:A4;margin:0}}
+</style></head><body>
+<nav><button onclick="go('dash')">Dashboard</button><button onclick="go('rxp')">Prescription</button><button onclick="go('pat')">Patients</button><button onclick="go('set')">Settings</button> <b id="msg" style="color:#fff"></b></nav>
+<section id="dash"><h2 id="stats"></h2></section>
+<section id="rxp">
+<div class="np">
+<select id="tpls"></select><button onclick="loadTpl()">Load template</button><button onclick="delTpl()">Delete template</button>
+<input id="tname" placeholder="Template name"><button onclick="saveTpl()">Save template</button><br>
+<button onclick="newPatient()">New patient</button> Code <input id="code" size="6" onchange="findPatient()"> Name <input id="pname"> Age <input id="age" size="3"> Sex <select id="sex"><option>M</option><option>F</option></select> Phone <input id="phone" size="12">
+<div id="vitals"></div>
+Clinical record <input id="clin" size="80"><br>
+<label><input type="checkbox" id="sg" checked onchange="listMeds()">Show generic</label> <label><input type="checkbox" id="sb" checked onchange="listMeds()">Show brand</label><br>
+<input id="med" list="ml" placeholder="Medicine" size="35" onchange="pick()"><datalist id="ml"></datalist><select id="str"></select>
+<input id="dose" list="dl" placeholder="Dose" size="22"><datalist id="dl"><option value="1 × 1 daily"><option value="1 × 2 daily"><option value="1 × 3 daily"><option value="1 at night"></datalist>
+<input id="qty" placeholder="Qty" size="4"><input id="use" placeholder="Usage" size="25"><button onclick="addLine()">Add</button>
+<button onclick="savePrint()"><b>Save and Print</b></button></div>
+<div id="sheet"><div id="hdr" contenteditable="plaintext-only">Dr. Name, Internal Medicine
+Clinic address, phone</div>
+<p id="info"></p><p id="vit"></p><p id="cl"></p><h3>Rx</h3><table id="lines"></table>
+<div id="ftr" contenteditable="plaintext-only">Signature:</div></div></section>
+<section id="pat"><input id="find" placeholder="Name or code" oninput="listPat()"><table id="pt"></table><h3>History</h3><table id="ht"></table></section>
+<section id="set"><button onclick="backup()">Backup</button><button onclick="ipc.invoke('restore')">Restore</button>
+<h3>Fields</h3><div id="fl"></div><input id="nf" placeholder="New field"><button onclick="addField()">Add field</button>
+<h3>Add medicine</h3><input id="mg" placeholder="Generic"><input id="mb" placeholder="Brand (optional)"><input id="ms" placeholder="Strengths, comma"><input id="mu" placeholder="Usage"><button onclick="addMed()">Save medicine</button></section>
+<script>
+const ipc=require('electron').ipcRenderer, $=id=>document.getElementById(id);
+const all=(s,p)=>ipc.invoke('all',s,p), run=(s,p)=>ipc.invoke('run',s,p);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Date().toLocaleDateString('en-CA');
+let meds=[],lines=[],fields=[];
+const say=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',4000)};
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='dash')dash();if(id==='pat')listPat()}
+async function dash(){const [r]=await all("SELECT (SELECT COUNT(*) FROM patients) p,(SELECT COUNT(*) FROM rx) r,(SELECT COUNT(*) FROM rx WHERE date=?) t",[today()]);$('stats').textContent=`Patients: ${r.p} | Prescriptions: ${r.r} | Today: ${r.t}`}
+function label(m){const g=$('sg').checked,b=$('sb').checked;if(g&&b)return m.brand?`${m.generic} (${m.brand})`:m.generic;if(b)return m.brand||m.generic;return m.generic}
+async function listMeds(){meds=await all('SELECT * FROM meds ORDER BY generic');$('ml').innerHTML=[...new Set(meds.map(label))].map(n=>`<option value="${esc(n)}">`).join('')}
+function pick(){const m=meds.find(x=>label(x)===$('med').value);$('str').innerHTML=m?m.strengths.split(',').map(s=>`<option>${esc(s.trim())}</option>`).join(''):'';$('use').value=m?m.usage||'':''}
+function addLine(){if(!$('med').value)return;lines.push({m:$('med').value+' '+$('str').value,d:$('dose').value,q:$('qty').value,u:$('use').value});['med','dose','qty','use'].forEach(i=>$(i).value='');$('str').innerHTML='';draw()}
+function draw(){$('lines').innerHTML='<tr><th>Medicine</th><th>Dose</th><th>Qty</th><th>Usage</th><th class="np"></th></tr>'+lines.map((l,i)=>`<tr><td>${esc(l.m)}</td><td>${esc(l.d)}</td><td>${esc(l.q)}</td><td>${esc(l.u)}</td><td class="np"><button onclick="lines.splice(${i},1);draw()">x</button></td></tr>`).join('')}
+const vit=()=>[...document.querySelectorAll('.vf')].filter(v=>v.value).map(v=>v.dataset.n+': '+v.value).join('   ');
+function sheet(){$('info').textContent=`Code: ${$('code').value}   Name: ${$('pname').value}   Age: ${$('age').value}   Sex: ${$('sex').value}   Date: ${today()}`;$('vit').textContent=vit();$('cl').textContent=$('clin').value?'Clinical record: '+$('clin').value:''}
+document.addEventListener('input',sheet);
+function clearPatient(){['pname','age','phone','clin'].forEach(i=>$(i).value='');document.querySelectorAll('.vf').forEach(v=>v.value='')}
+async function newPatient(){clearPatient();lines=[];draw();const [r]=await all('SELECT COALESCE(MAX(code),400)+1 c FROM patients');$('code').value=r.c;sheet()}
+async function findPatient(){const [p]=await all('SELECT * FROM patients WHERE code=?',[$('code').value]);clearPatient();if(p){$('pname').value=p.name;$('age').value=p.age;$('sex').value=p.sex;$('phone').value=p.phone}sheet()}
+async function savePrint(){const c=Number($('code').value),n=$('pname').value.trim();if(!c||!n||!lines.length)return say('Need code, name and medicine');
+const [p]=await all('SELECT name FROM patients WHERE code=?',[c]);if(p&&p.name!==n)return say('This code belongs to '+p.name+'. Press New patient.');
+await run('INSERT OR IGNORE INTO patients(code,name,created) VALUES(?,?,?)',[c,n,today()]);
+await run('UPDATE patients SET age=?,sex=?,phone=? WHERE code=?',[$('age').value,$('sex').value,$('phone').value,c]);
+await run('INSERT INTO rx(code,date,data) VALUES(?,?,?)',[c,today(),JSON.stringify({lines,vit:vit(),clin:$('clin').value,header:$('hdr').innerText,footer:$('ftr').innerText})]);
+sheet();await ipc.invoke('print');say('Saved')}
+async function tplList(){$('tpls').innerHTML=(await all('SELECT name FROM templates ORDER BY name')).map(t=>`<option>${esc(t.name)}</option>`).join('')}
+async function saveTpl(){const n=$('tname').value.trim();if(!n||!lines.length)return say('Need template name and medicines');await run('INSERT OR REPLACE INTO templates VALUES(?,?)',[n,JSON.stringify({lines,clin:$('clin').value})]);await tplList();say('Template saved')}
+async function loadTpl(){const [t]=await all('SELECT data FROM templates WHERE name=?',[$('tpls').value]);if(!t)return;const d=JSON.parse(t.data);lines=d.lines;$('clin').value=d.clin;draw();sheet()}
+async function delTpl(){await run('DELETE FROM templates WHERE name=?',[$('tpls').value]);tplList()}
+async function listPat(){const s='%'+$('find').value+'%';const r=await all('SELECT * FROM patients WHERE name LIKE ? OR code LIKE ? ORDER BY code DESC LIMIT 100',[s,s]);$('pt').innerHTML=r.map(p=>`<tr><td>${p.code}</td><td>${esc(p.name)}</td><td>${esc(p.age)}</td><td><button onclick="hist(${p.code})">History</button></td></tr>`).join('')}
+async function hist(c){const r=await all('SELECT date,data FROM rx WHERE code=? ORDER BY id DESC',[c]);$('ht').innerHTML=r.map(x=>{const d=JSON.parse(x.data);return `<tr><td>${x.date}</td><td>${esc(d.lines.map(l=>[l.m,l.d,l.q].join(' ')).join('; '))}<br>${esc(d.vit)} ${esc(d.clin)}</td></tr>`}).join('')}
+async function setting(k,v){if(v===undefined){const [r]=await all('SELECT value FROM settings WHERE key=?',[k]);return r&&r.value}await run('INSERT OR REPLACE INTO settings VALUES(?,?)',[k,v])}
+function showFields(){$('vitals').innerHTML=fields.filter(f=>f.s).map(f=>`${esc(f.n)} <input class="vf" data-n="${esc(f.n)}" size="5">`).join(' ');$('fl').innerHTML=fields.map((f,i)=>`<label><input type="checkbox" ${f.s?'checked':''} onchange="fields[${i}].s=this.checked;saveFields()">${esc(f.n)}</label><button onclick="fields.splice(${i},1);saveFields()">Remove</button><br>`).join('')}
+function saveFields(){setting('fields',JSON.stringify(fields));showFields()}
+function addField(){const n=$('nf').value.trim();if(n){fields.push({n,s:true});$('nf').value='';saveFields()}}
+async function addMed(){const g=$('mg').value.trim();if(!g||!$('ms').value)return say('Need generic and strength');await run('INSERT OR REPLACE INTO meds(generic,brand,strengths,usage) VALUES(?,?,?,?)',[g,$('mb').value.trim(),$('ms').value,$('mu').value]);['mg','mb','ms','mu'].forEach(i=>$(i).value='');listMeds();say('Medicine saved')}
+async function backup(){if(await ipc.invoke('backup'))say('Backup saved')}
+['hdr','ftr'].forEach(i=>$(i).onblur=()=>setting(i,$(i).innerText));
+(async()=>{for(const i of ['hdr','ftr']){const v=await setting(i);if(v)$(i).innerText=v}
+fields=JSON.parse(await setting('fields')||'null')||['BP','Pulse','Heart rate','Temp','Weight'].map(n=>({n,s:true}));
+showFields();await listMeds();await tplList();draw();go('dash')})();
+</script></body></html>
