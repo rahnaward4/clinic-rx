@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Activation</title><style>
+body{font-family:Segoe UI,Arial;background:#1d4e5f;display:flex;justify-content:center;padding-top:40px;margin:0}
+main{background:#fff;border-radius:12px;padding:30px;width:480px}textarea{width:100%;height:70px;box-sizing:border-box}button{padding:9px 16px;margin:6px 4px 6px 0;cursor:pointer}code{font-size:20px}</style></head><body><main>
+<h2>Clinic Rx Activation</h2><p id="st"></p>
+<p>Computer ID:<br><code id="id"></code><br><button id="copy">Copy ID</button></p>
+<p>Send this ID to your administrator to get a license key.</p>
+<textarea id="key" placeholder="Paste license key"></textarea>
+<button id="go">Activate</button><button id="bk">Backup data</button><button id="back">Back</button><p id="msg"></p></main>
+<script>
+const ipc=require('electron').ipcRenderer,$=i=>document.getElementById(i);
+async function show(){const s=await ipc.invoke('license');$('id').textContent=s.id;$('back').hidden=s.locked;
+$('st').textContent=s.licensed?'Activated':s.clock?'Computer date is wrong. Correct the date and time.':s.locked?'Trial expired. Contact your administrator.':'Trial: '+Math.floor(s.left/3600e3)+' hours left'}
+$('copy').onclick=()=>ipc.invoke('copy',$('id').textContent);
+$('go').onclick=async()=>{if(await ipc.invoke('activate',$('key').value)){$('msg').textContent='Activation successful. Thank you.';setTimeout(()=>location.href='index.html',1500)}else $('msg').textContent='Invalid key for this computer. Contact your administrator.'};
+$('bk').onclick=async()=>{if(await ipc.invoke('backup'))$('msg').textContent='Backup saved'};
+$('back').onclick=()=>location.href='index.html';show();
+</script></body></html>

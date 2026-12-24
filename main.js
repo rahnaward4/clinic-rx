@@ -1,7 +1,8 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const fs = require('fs'), path = require('path');
 const Database = require('better-sqlite3');
-let db, win, file;
+const guard = require('./guard');
+let db, win, file, quitting = false;
 function open() {
   file = path.join(app.getPath('userData'), 'clinic.db');
   db = new Database(file);
@@ -12,13 +13,13 @@ function open() {
   CREATE TABLE IF NOT EXISTS templates(name TEXT PRIMARY KEY,data TEXT);
   CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);`);
   const add = db.prepare("INSERT OR IGNORE INTO meds(generic,cls,form,strengths,usage) VALUES(?,?,?,?,?)");
-  db.transaction(() => require('./seed').trim().split('\n').forEach(row => {
+  if (!db.prepare('SELECT 1 FROM meds LIMIT 1').get()) db.transaction(() => require('./seed').trim().split('\n').forEach(row => {
     const [cls, form, use, list] = row.split('|');
     list.split(';').forEach(d => { const [g, s] = d.split(':'); add.run(g, cls, form, s, use); });
   }))();
 }
-ipcMain.handle('all', (e, s, p = []) => db.prepare(s).all(...p));
-ipcMain.handle('run', (e, s, p = []) => { db.prepare(s).run(...p); });
+ipcMain.handle('all', (e, s, p = []) => guard.locked() ? [] : db.prepare(s).all(...p));
+ipcMain.handle('run', (e, s, p = []) => { if (guard.locked()) throw new Error('Locked'); db.prepare(s).run(...p); });
 ipcMain.handle('print', () => new Promise(r => win.webContents.print({ pageSize: 'A4', printBackground: true }, r)));
 ipcMain.handle('backup', async () => {
   const r = await dialog.showSaveDialog(win, { defaultPath: `clinic-backup-${Date.now()}.db` });
@@ -32,9 +33,13 @@ ipcMain.handle('restore', async () => {
   if (ok.response !== 1) return;
   db.close(); fs.copyFileSync(r.filePaths[0], file); app.relaunch(); app.exit(0);
 });
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   open();
+  await guard.autoBackup(db).catch(() => {});
+  guard.start();
   win = new BrowserWindow({ webPreferences: { nodeIntegration: true, contextIsolation: false } });
-  win.setMenuBarVisibility(false); win.maximize(); win.loadFile('index.html');
+  win.setMenuBarVisibility(false); win.maximize(); win.loadFile(guard.locked() ? 'license.html' : 'index.html');
+  setInterval(() => { if (guard.locked() && !win.webContents.getURL().endsWith('license.html')) win.loadFile('license.html'); }, 60000);
 });
 app.on('window-all-closed', () => app.quit());
+app.on('before-quit', e => { if (quitting) return; e.preventDefault(); quitting = true; guard.autoBackup(db).catch(() => {}).finally(() => app.quit()); });
