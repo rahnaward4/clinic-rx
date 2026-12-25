@@ -107,6 +107,6 @@ PAGES.splice(PAGES.indexOf('Settings'), 0, 'Design');
 // soft colours on screen only; printing stays black on white
 document.head.insertAdjacentHTML('beforeend', `<style>
 .row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
-.design [data-d]{cursor:move;outline:1px dashed #7a9;user-select:none}.design [data-d] *{pointer-events:none}.design .sel{outline:2px solid #d9822b}
-@media screen{body{background:#d5ddd8;font-size:15px}nav{background:#2f5d62}#paper,.box{background:#fbfaf5}#paper input,#paper select{background:transparent}button.on,button.main{background:#e9c46a;border-color:#e9c46a}}
+.design [data-d]{cursor:move;outline:1px dashed #7a9;user-select:none}.design [data-d] *{pointer-events:none}.design .sel{outline:2px solid #e9b949}
+@media screen{body{background:#e8f0ee;font-size:15px}nav{background:#1e5a63}#paper,.box{background:#fbfaf5}#paper input,#paper select{background:transparent}button.on,button.main{background:#e9c46a;border-color:#e9c46a}}
 </style>`);

@@ -1,24 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClinicRx Prescription</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#dfe6e8;color:#000;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px}
-nav,.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#0b4f5c}.bar{background:none;justify-content:center}
-button,.btn{font:inherit;padding:6px 12px;border:1px solid #0b4f5c;background:#fff;color:#0b4f5c;border-radius:4px;cursor:pointer}
-button.on,button.main{background:#f2b134;color:#000;border-color:#f2b134}
-input,select,textarea{font:inherit;padding:5px;border:1px solid #9ab;max-width:100%;background:#fff;color:#000}
-.box{max-width:900px;margin:10px auto;background:#fff;padding:16px;overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:4px;vertical-align:top}.box td{border-bottom:1px solid #ccd}
-#paper{width:210mm;min-height:296mm;margin:0 auto 20px;background:#fff;display:flex;flex-direction:column;padding:var(--m);font-size:var(--fs)}
-#paper input,#paper select{border:0;border-bottom:1px dotted #aaa;padding:1px;width:100%}#paper input::-webkit-calendar-picker-indicator{opacity:.3}
-.img{width:100%;display:block;object-fit:contain}.head{text-align:center;border-bottom:2px solid #0b4f5c;padding-bottom:6px;white-space:pre-line;font-weight:600}
-.pt{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 0;border-bottom:1px solid #0b4f5c}.pt label{display:flex;gap:3px;align-items:baseline}
-.body{display:flex;flex:1}.left{width:var(--lw);padding:6px 8px 6px 0;border-right:2px solid #0b4f5c}.right{flex:1;min-width:0;padding:6px 0 6px 8px}
-.swap .body{flex-direction:row-reverse}.swap .left{border:0;border-left:2px solid #0b4f5c;padding:6px 0 6px 8px}.swap .right{padding:6px 8px 6px 0}
-h3{font-size:1.15em;margin:4px 0;color:#0b4f5c}.f{margin-bottom:8px}.f b{display:block}[contenteditable]{min-height:1.4em;white-space:pre-wrap;border-bottom:1px dotted #aaa}
-[data-ph]:empty:before{content:attr(data-ph);color:#999}.med input{font-size:inherit}th{font-size:.85em;border-bottom:1px solid #000}
-.sign{margin:30px 0 4px auto;width:45%;border-top:1px solid #000;text-align:center}.foot{text-align:center;border-top:1px solid #0b4f5c;white-space:pre-line}
-.warn{color:#b00020;font-weight:600;text-align:center}.stat{display:inline-block;min-width:150px;margin:6px;padding:10px;border:1px solid #9ab}.stat b{font-size:28px;display:block}
-.bars{display:flex;gap:8px;align-items:flex-end;height:200px}.bars div{flex:1;text-align:center}.bars i{display:block}
-@media print{@page{size:A4;margin:0}body{background:#fff}nav,.bar,.no,.warn{display:none!important}#paper{margin:0;width:210mm}#paper input,[contenteditable]{border:0!important}input::placeholder{color:transparent}[data-ph]:empty:before{content:""}input::-webkit-calendar-picker-indicator{display:none}tr,.f{break-inside:avoid}.empty{display:none}}
+*{box-sizing:border-box}
+body{margin:0;background:#e8f0ee;color:#1a2a2e;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;overflow-x:hidden}
+nav,.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#1e5a63;align-items:center}
+.bar{background:transparent;justify-content:center}
+button,.btn{font:inherit;padding:7px 14px;border:1px solid #1e5a63;background:#fff;color:#1e5a63;border-radius:5px;cursor:pointer;transition:background .15s}
+button:hover{background:#e8f4f2}
+button.on,button.main{background:#e9b949;color:#1a2a2e;border-color:#e9b949;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #a8c0c4;max-width:100%;background:#fff;color:#1a2a2e;border-radius:4px}
+input:focus,select:focus,textarea:focus{outline:2px solid #3a8a96;outline-offset:1px}
+.box{max-width:960px;margin:12px auto;background:#fbfaf6;padding:18px;overflow-x:auto;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 6px;vertical-align:top}
+.box td{border-bottom:1px solid #d0ddd9}
+#paper{width:210mm;min-height:296mm;margin:0 auto 24px;background:#fff;display:flex;flex-direction:column;padding:var(--m,8mm);font-size:var(--fs,11pt);box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:2px}
+#paper input,#paper select{border:0;border-bottom:1px dotted #aaa;padding:1px 2px;width:100%;background:transparent}
+#paper input::-webkit-calendar-picker-indicator{opacity:.35}
+.img{width:100%;display:block;object-fit:contain}
+.head{text-align:center;border-bottom:2px solid #1e5a63;padding-bottom:6px;white-space:pre-line;font-weight:600}
+.pt{display:flex;flex-wrap:wrap;gap:4px 14px;padding:7px 0;border-bottom:1px solid #1e5a63}
+.pt label{display:flex;gap:4px;align-items:baseline}
+.body{display:flex;flex:1}
+.left{width:var(--lw,32%);padding:6px 8px 6px 0;border-right:2px solid #1e5a63}
+.right{flex:1;min-width:0;padding:6px 0 6px 8px}
+.swap .body{flex-direction:row-reverse}
+.swap .left{border:0;border-left:2px solid #1e5a63;padding:6px 0 6px 8px}
+.swap .right{padding:6px 8px 6px 0}
+h3{font-size:1.12em;margin:5px 0;color:#1e5a63}
+.f{margin-bottom:8px}.f b{display:block}
+[contenteditable]{min-height:1.4em;white-space:pre-wrap;border-bottom:1px dotted #aaa;outline:none}
+[data-ph]:empty:before{content:attr(data-ph);color:#9ab}
+.med input{font-size:inherit}
+th{font-size:.85em;border-bottom:1px solid #333}
+.sign{margin:28px 0 4px auto;width:42%;border-top:1px solid #333;text-align:center;padding-top:4px}
+.foot{text-align:center;border-top:1px solid #1e5a63;white-space:pre-line;padding-top:6px}
+.warn{color:#b00020;font-weight:600;text-align:center;padding:6px;min-height:1.4em}
+.stat{display:inline-block;min-width:140px;margin:6px;padding:12px;border:1px solid #a8c0c4;border-radius:6px;background:#f7faf9}
+.stat b{font-size:26px;display:block;color:#1e5a63}
+.bars{display:flex;gap:8px;align-items:flex-end;height:180px}
+.bars div{flex:1;text-align:center}.bars i{display:block;background:#3a8a96;border-radius:3px 3px 0 0}
+.design [data-d]{cursor:move;outline:1px dashed #7a9;user-select:none}
+.design [data-d] *{pointer-events:none}
+.design .sel{outline:2px solid #e9b949}
+.row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff!important}
+  nav,.bar,.no,.warn,#msg{display:none!important}
+  #paper{margin:0;width:210mm;min-height:296mm;box-shadow:none;border-radius:0}
+  #paper input,[contenteditable]{border:0!important}
+  input::placeholder{color:transparent}
+  [data-ph]:empty:before{content:""}
+  input::-webkit-calendar-picker-indicator{display:none}
+  tr,.f{break-inside:avoid}
+  .empty{display:none}
+}
 </style></head><body>
 <nav id="nav"></nav><div id="msg" class="warn"></div><datalist id="ds"></datalist><main id="app"></main><datalist id="dm"></datalist><datalist id="di"></datalist>
 <script>
@@ -194,7 +231,7 @@ const get=async k=>(await all('SELECT value FROM settings WHERE key=?',[k]))[0]?
 save=()=>{put('crx',{set:S,lists:db.lists});return true};
 touch=()=>put('crxdraft',cur);
 backup=()=>ipc.invoke('backup');
-print_=async()=>{if(!cur.name.trim())return say('Write the patient name first.');if(await keep())setTimeout(()=>ipc.invoke('print'),300)};
+print_=async()=>{if(!cur.name.trim())return say('Write the patient name first.');if(await keep())setTimeout(()=>ipc.invoke('print', 'A4'),300)};
 async function meds(){db.meds=(await all('SELECT * FROM meds ORDER BY generic')).map(m=>({id:m.id,n:m.brand?m.generic+' ('+m.brand+')':m.generic,form:m.form||'',str:m.strengths||'',use:m.usage||''}))}
 addMeds=async()=>{for(const l of $('#nm').value.split('\n')){const[n,form='',str='']=l.split('|').map(x=>x.trim());if(n)await run('INSERT OR IGNORE INTO meds(generic,form,strengths) VALUES(?,?,?)',[n,form,str])}await meds();go(page)};
 async function delMed(i){if(!confirm('Delete this medicine?'))return;await run('DELETE FROM meds WHERE id=?',[db.meds[i].id]);await meds();medRows()}
