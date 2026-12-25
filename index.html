@@ -219,8 +219,8 @@ const baseGo=go;go=p=>{baseGo(p);const b=document.createElement('button');b.text
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.m;if(!k)return;const tr=t.closest('tr'),m=cur.m[tr.dataset.i],set=(f,v)=>{m[f]=v;tr.querySelector(`[data-m=${f}]`).value=v};
 if(k=='n'){const x=db.meds.find(x=>x.n==t.value);if(x){const a=x.str.split(',').map(z=>z.trim());set('str',a[0]);if(!m.ins)set('ins',x.use);$('#ds').innerHTML=a.map(z=>`<option value="${esc(z)}">`).join('');tr.querySelector('[data-m=str]').setAttribute('list','ds')}}
 if(k=='dose'||k=='dur'){const d=(m.dose||'').match(/([\d.]+)\s*[×x*]\s*([\d.]+)/);if(d&&+m.dur)set('qty',Math.ceil(d[1]*d[2]*m.dur))}touch()});
-(async()=>{const c=await get('crx');if(c){const d=JSON.parse(c);Object.assign(S,d.set);db.lists=d.lists}else{
+(async()=>{const c=await get('crx');if(c){const d=JSON.parse(c);Object.assign(S,d.set);if(!S.layouts[S.layout])S.layout=Object.keys(S.layouts)[0];db.lists=d.lists}else{
 const h=await get('hdr'),f=await get('ftr'),o=JSON.parse(await get('fields')||'[]');if(h)S.doctor=h;if(f)S.foot=f;for(const x of o)if(x.s&&!S.fields.includes(x.n))S.fields.push(x.n)}
 const d=await get('crxdraft');cur=d?JSON.parse(d):blank();await meds();await history_();
 const l=await ipc.invoke('license');lic=l.licensed?'License':'Trial: '+Math.floor(l.left/3600e3)+'h';go('Prescription')})();
-</script></body></html>
+</script><script src="designer.js"></script></body></html>

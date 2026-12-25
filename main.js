@@ -38,7 +38,8 @@ app.whenReady().then(async () => {
   await guard.autoBackup(db).catch(() => {});
   guard.start();
   win = new BrowserWindow({ webPreferences: { nodeIntegration: true, contextIsolation: false } });
-  win.setMenuBarVisibility(false); win.maximize(); win.loadFile(guard.locked() ? 'license.html' : 'index.html');
+  win.setMenuBarVisibility(false); win.maximize(); win.setFullScreen(true);
+  win.webContents.on('before-input-event', (e, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') win.setFullScreen(!win.isFullScreen()); else if (i.key === 'Escape') win.setFullScreen(false); }); win.loadFile(guard.locked() ? 'license.html' : 'index.html');
   setInterval(() => { if (guard.locked() && !win.webContents.getURL().endsWith('license.html')) win.loadFile('license.html'); }, 60000);
 });
 app.on('window-all-closed', () => app.quit());

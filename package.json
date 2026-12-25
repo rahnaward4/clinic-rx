@@ -2,4 +2,4 @@
 "scripts":{"postinstall":"electron-builder install-app-deps","start":"electron .","dist":"electron-builder --win --x64 --publish never"},
 "dependencies":{"better-sqlite3":"9.4.3"},
 "devDependencies":{"electron":"28.3.3","electron-builder":"24.13.3"},
-"build":{"appId":"com.clinic.rx","productName":"ClinicRx","files":["main.js","index.html","seed.js","license.js","guard.js","license.html","publickey.txt"],"win":{"target":"nsis"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
+"build":{"appId":"com.clinic.rx","productName":"ClinicRx","files":["main.js","index.html","designer.js","seed.js","license.js","guard.js","license.html","publickey.txt"],"win":{"target":"nsis"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
