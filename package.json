@@ -1,7 +1,7 @@
 {
   "name": "clinic-rx",
-  "version": "1.2.0",
-  "description": "ClinicRx Prescription - stable A4 clinic app",
+  "version": "1.3.0",
+  "description": "ClinicRx prescription manager with offline pharmacology catalogue browser",
   "author": "Clinic",
   "main": "main.js",
   "scripts": {
@@ -27,7 +27,8 @@
       "license.js",
       "guard.js",
       "license.html",
-      "publickey.txt"
+      "publickey.txt",
+      "pharm-book.js"
     ],
     "win": {
       "target": "nsis"
