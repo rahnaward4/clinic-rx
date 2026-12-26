@@ -10,3 +10,10 @@
 - Added installation, backup, troubleshooting, and clinical-safety documentation.
 - Added `.gitignore` rules for dependencies, local databases, build outputs, and secrets.
 - Updated the Electron package manifest to include the new pharmacology module.
+
+## 1.4.0
+- Refreshed the application interface with a cleaner, responsive visual style.
+- Added screen zoom controls (zoom out, reset, zoom in) and Fit screen.
+- Added editable clinical-result dropdowns with concise English and Dari explanations for blood pressure, pulse, temperature, oxygen saturation, weight, complaints, examination and advice.
+- Added 20 optional clinical record sections that can be enabled in Settings and edited by the doctor.
+- Added a clinical reference notice: presets support documentation and do not replace clinical assessment or local guidelines.

@@ -81,3 +81,9 @@ A source ZIP is not an installer. Extract it first, install Node.js, run `instal
 ## Security note
 
 The supplied original application uses Electron renderer Node integration and a generic SQL IPC interface. These are significant security limitations if untrusted content can enter the renderer. This upgrade does not claim to have completed a security redesign or a regulatory/privacy compliance assessment. Keep the application on trusted machines, restrict access to patient data, and arrange a security review before production deployment.
+
+### Version 1.4.0 additions
+- Use the **− / 100% / + / Fit screen** controls in the top bar to resize the application view.
+- In **Settings**, enable any of 20 optional clinical record sections (respiratory rate, height, BMI, pain score, GCS, glucose, HbA1c, ECG, laboratory tests, imaging, diagnosis, plan, follow-up, referral and history fields).
+- In the clinical record, choose a suggested result from a dropdown, review its English and Dari note, and edit the clinical text freely. Doctors can always type a custom value.
+- Clinical presets are documentation aids only. Confirm measurements and interpret them using the patient's context and local clinical guidance.

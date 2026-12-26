@@ -1,7 +1,7 @@
 {
   "name": "clinic-rx",
-  "version": "1.3.0",
-  "description": "ClinicRx prescription manager with offline pharmacology catalogue browser",
+  "version": "1.4.0",
+  "description": "ClinicRx modern clinical prescription manager with bilingual clinical observation presets and configurable clinical sections",
   "author": "Clinic",
   "main": "main.js",
   "scripts": {
