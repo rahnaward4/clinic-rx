@@ -1,7 +1,7 @@
 {
   "name": "clinic-rx",
-  "version": "1.4.0",
-  "description": "ClinicRx modern clinical prescription manager with bilingual clinical observation presets and configurable clinical sections",
+  "version": "1.5.0",
+  "description": "ClinicRx A4 prescription workspace with paper-only zoom, result-only clinical presets and separate PDF export",
   "author": "Clinic",
   "main": "main.js",
   "scripts": {

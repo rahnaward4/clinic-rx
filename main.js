@@ -106,6 +106,25 @@ ipcMain.handle('print', (e, size = 'A4') => {
   });
 });
 
+ipcMain.handle('save-pdf', async () => {
+  try {
+    const result = await dialog.showSaveDialog(win, {
+      defaultPath: `ClinicRx-${Date.now()}.pdf`,
+      filters: [{ name: 'PDF document', extensions: ['pdf'] }],
+    });
+    if (result.canceled || !result.filePath) return { success: false, canceled: true };
+    const data = await win.webContents.printToPDF({
+      pageSize: 'A4', printBackground: true, margins: { top: 0, bottom: 0, left: 0, right: 0 },
+      preferCSSPageSize: true,
+    });
+    fs.writeFileSync(result.filePath, data);
+    return { success: true, filePath: result.filePath };
+  } catch (err) {
+    console.error('PDF save failed:', err);
+    return { success: false, reason: err.message };
+  }
+});
+
 ipcMain.handle('backup', async () => {
   try {
     const r = await dialog.showSaveDialog(win, {

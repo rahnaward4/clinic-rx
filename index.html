@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClinicRx Prescription</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 10% 0%,#e9f5f3 0,#f4f7fb 48%,#edf2f8 100%);color:#172b3a;font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;overflow-x:hidden;zoom:var(--ui-zoom,1)}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#e9f5f3 0,#f4f7fb 48%,#edf2f8 100%);color:#172b3a;font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;overflow-x:hidden}
 nav,.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:linear-gradient(110deg,#102f46,#155e67 65%,#178078);align-items:center;box-shadow:0 5px 18px #183d4a22}
 .bar{background:transparent;justify-content:center;box-shadow:none}
 button,.btn{font:inherit;padding:8px 14px;border:1px solid #c7d8df;background:#fff;color:#155e67;border-radius:9px;cursor:pointer;transition:all .16s;box-shadow:0 1px 2px #183d4a0b}
@@ -14,13 +14,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #3a8a96;outline-offset
 .box{max-width:1180px;margin:18px auto;background:#fff;padding:22px;overflow-x:auto;border:1px solid #e1eaf0;border-radius:16px;box-shadow:0 12px 34px rgba(26,55,75,.07)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 6px;vertical-align:top}
 .box td{border-bottom:1px solid #d0ddd9}
-#paper{width:210mm;min-height:296mm;margin:0 auto 24px;background:#fff;display:flex;flex-direction:column;padding:var(--m,8mm);font-size:var(--fs,11pt);box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:2px}
+#paper{zoom:var(--paper-zoom,1);width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;display:flex;flex-direction:column;padding:var(--m,8mm);font-size:var(--fs,11pt);box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:2px}
 #paper input,#paper select{border:0;border-bottom:1px dotted #aaa;padding:1px 2px;width:100%;background:transparent}
 #paper input::-webkit-calendar-picker-indicator{opacity:.35}
 .img{width:100%;display:block;object-fit:contain}
 .head{text-align:center;border-bottom:2px solid #1e5a63;padding-bottom:6px;white-space:pre-line;font-weight:600}
-.pt{display:flex;flex-wrap:wrap;gap:4px 14px;padding:7px 0;border-bottom:1px solid #1e5a63}
-.pt label{display:flex;gap:4px;align-items:baseline}
+.pt{display:grid;grid-template-columns:2.2fr .9fr .9fr 1.6fr 1.2fr 1.35fr;gap:7px 10px;padding:10px 0;border-bottom:1px solid #1e5a63}.pt label{min-width:0;display:flex;gap:5px;align-items:center;white-space:nowrap}.pt input{min-width:0;width:100%;font-size:10pt}
+.pt label{display:flex;gap:4px;align-items:baseline;min-width:0}.pt label b{overflow-wrap:anywhere;font-size:10pt}
 .body{display:flex;flex:1}
 .left{width:var(--lw,32%);padding:6px 8px 6px 0;border-right:2px solid #1e5a63}
 .right{flex:1;min-width:0;padding:6px 0 6px 8px}
@@ -45,16 +45,16 @@ th{font-size:.85em;border-bottom:1px solid #333}
 .design .sel{outline:2px solid #e9b949}
 .row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 @media print{
-  body{zoom:1!important}
+  body{zoom:1!important}#paper{zoom:1!important}
   @page{size:A4;margin:0}
   body{background:#fff!important}
   nav,.bar,.no,.warn,#msg{display:none!important}
-  #paper{margin:0;width:210mm;min-height:296mm;box-shadow:none;border-radius:0}
+  #paper{margin:0;width:210mm;min-height:297mm;height:auto;box-shadow:none;border-radius:0;zoom:1!important}
   #paper input,[contenteditable]{border:0!important}
   input::placeholder{color:transparent}
   [data-ph]:empty:before{content:""}
   input::-webkit-calendar-picker-indicator{display:none}
-  tr,.f{break-inside:avoid}
+  #paper{display:block;overflow:visible}#paper .body{display:flex;break-inside:auto}#paper .left,#paper .right{break-inside:auto}tr,.f{break-inside:avoid}
   .empty{display:none}
 }
 
@@ -62,11 +62,11 @@ th{font-size:.85em;border-bottom:1px solid #333}
 /* Clinical observations: editable selection presets */
 .clinical-tools{display:grid;grid-template-columns:minmax(130px, .9fr) minmax(0,1.5fr);gap:7px;margin:5px 0 6px}
 .clinical-tools select{width:100%;font-size:12px;background:#f7fbfc}
-.clinical-tools small{grid-column:1/-1;color:#617b86;line-height:1.45;font-size:11px;padding:6px 8px;background:#f2f7fa;border-radius:7px;white-space:pre-wrap}
+
 .clinical-tools input{width:100%;font-size:12px}
-.clinical-tools .clinical-reason{grid-column:1/-1}
+
 .zoom-tools{display:flex;gap:5px;align-items:center;margin-left:auto}
-.zoom-tools button{padding:6px 10px}
+.zoom-tools button{padding:6px 10px}.close-page{margin-left:8px;background:#fff1f2;color:#a11;border-color:#f2c5ca;font-weight:800}.rx-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rx-actions button{min-width:112px}
 .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 20px}
 .service-option{display:flex;gap:9px;align-items:flex-start;padding:11px;border:1px solid #e0e9ee;border-radius:10px;background:#f9fbfc}
 .service-option input{margin-top:3px}.service-option span{display:grid;gap:3px}.service-option small{font-size:11px;color:#6a808b;line-height:1.35}
@@ -90,7 +90,7 @@ th{font-size:.85em;border-bottom:1px solid #333}
 .pharma-search span{font-size:23px;color:#66868a}.pharma-search input{border:0!important;outline:0!important;box-shadow:none!important;width:100%;padding:10px 2px;font-size:15px}
 .pharma-section-head{display:flex;justify-content:space-between;align-items:end;margin:25px 0 12px}
 .pharma-section-head h2,.pharma-medicine-title h2{font-size:21px;margin:0 0 5px;color:#203f45}
-.pharma-section-head p,.pharma-medicine-title p{margin:0;color:#718589}
+.pharma-section-head p,.pharma-medicine-title p{margin:0;color:#61777c;font-size:14px}
 .pharma-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .pharma-category{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;background:#fff;border:1px solid #dce7e4;border-radius:12px;min-height:82px;color:#20353a}
 .pharma-category:hover,.pharma-med-row:hover{border-color:#6fa5a5;background:#f4faf8}
@@ -106,7 +106,7 @@ th{font-size:.85em;border-bottom:1px solid #333}
 .pharma-tag{display:inline-block;background:#e7f2ef;color:#1e6870;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700;margin-bottom:9px}
 .pharma-known-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}
 .pharma-known{background:#fff;border:1px solid #dce7e4;border-radius:10px;padding:12px;min-width:0}
-.pharma-known small{display:block;color:#718589;font-size:11px;margin-bottom:7px}.pharma-known b{font-size:13px;overflow-wrap:anywhere}
+.pharma-known small{display:block;color:#61777c;font-size:12px;margin-bottom:7px}.pharma-known b{font-size:15px;overflow-wrap:anywhere}
 .pharma-source-warning{padding:16px 18px;border:1px solid #e7c77d;background:#fff9e9;border-radius:11px;color:#654d18;margin:18px 0}
 .pharma-source-warning p{margin:6px 0 0;line-height:1.5}
 .pharma-subheading{margin:24px 0 10px}
@@ -114,7 +114,7 @@ th{font-size:.85em;border-bottom:1px solid #333}
 .pharma-detail{background:#fff;border:1px solid #dce7e4;border-radius:9px;padding:12px 14px}
 .pharma-detail summary{cursor:pointer;font-weight:650;color:#29494d;display:flex;justify-content:space-between;gap:10px}
 .pharma-detail summary span{font-size:10px;color:#9a7629;font-weight:500;white-space:nowrap}
-.pharma-detail p{margin:10px 0 2px;color:#718589;line-height:1.5;font-size:13px}
+.pharma-detail p{margin:10px 0 2px;color:#526b70;line-height:1.65;font-size:15px}
 .pharma-disclaimer{margin:22px 0;padding:14px 16px;background:#edf4f2;border-left:4px solid #4b8585;border-radius:8px;font-size:12px;line-height:1.5;color:#496367}
 .pharma-results h2{font-size:18px}.pharma-results h2 small{font-weight:400;color:#718589}
 @media(max-width:850px){.pharma-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pharma-known-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -129,28 +129,32 @@ const day=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().sl
 const EXTRA_FIELDS=[
  ['RR','Respiratory rate','تنفس در دقیقه'],['Height','Height','قد'],['BMI','Body mass index','شاخص توده بدنی'],['Pain score','Pain score (0–10)','درجه درد'],['GCS','Glasgow Coma Scale','مقیاس هوشیاری'],['RBS','Random blood glucose','قند خون تصادفی'],['FBS','Fasting blood glucose','قند خون ناشتا'],['HbA1c','HbA1c','هموگلوبین ای وان سی'],['ECG','ECG findings','نتیجه نوار قلب'],['Lab tests','Laboratory tests','آزمایش‌های لابراتوار'],['Imaging','Imaging / radiology','تصویربرداری'],['Diagnosis','Diagnosis','تشخیص'],['Differential diagnosis','Differential diagnosis','تشخیص افتراقی'],['Treatment plan','Treatment plan','پلان تداوی'],['Follow-up','Follow-up date / plan','مراجعه بعدی'],['Referral','Referral','ارجاع'],['Pregnancy status','Pregnancy status','وضعیت بارداری'],['Smoking history','Smoking history','سابقه استعمال دخانیات'],['Medical history','Past medical history','سابقه طبی'],['Medication history','Current medication history','سابقه ادویه']
 ];
+const seq=(values)=>values.map(v=>[v,'','']);
 const CLINICAL_PRESETS={
- BP:[
-  ['120/80 mmHg','Typical adult reference reading — interpret with age, symptoms and repeat measurements.','خوانش معمول در بزرگسال؛ با سن، علایم و اندازه‌گیری‌های تکراری تفسیر شود.'],
-  ['130/90 mmHg','Above the usual target; a diastolic value of 90 mmHg is high. Confirm with repeat, properly measured readings.','بالاتر از حد معمول؛ فشار دیاستولیک ۹۰ بلند است. با اندازه‌گیری درست و تکراری تأیید شود.'],
-  ['140/100 mmHg','High blood pressure range; assess cardiovascular risk and confirm on separate readings/visits.','در محدوده فشار خون بلند؛ خطر قلبی‌عروقی بررسی و در نوبت‌های جداگانه تأیید شود.'],
-  ['150/110 mmHg','Markedly high reading; repeat promptly and assess symptoms/urgency. Do not diagnose from one reading alone.','خوانش به‌طور قابل توجه بلند؛ فوراً تکرار و علایم/وضعیت عاجل ارزیابی شود. تنها با یک خوانش تشخیص قطعی ندهید.'],
-  ['Other / custom','Enter the measured systolic/diastolic value and context manually.','مقدار اندازه‌گیری‌شده و شرایط را دستی وارد کنید.']
- ],
- HR:[['60–100 bpm','Common resting adult reference range; symptoms and baseline matter.','محدوده معمول استراحت بزرگسال؛ علایم و وضعیت قبلی مهم است.'],['Below 60 bpm','May be normal in trained people; assess symptoms and medications.','در افراد ورزشکار ممکن است طبیعی باشد؛ علایم و ادویه بررسی شود.'],['Above 100 bpm','Resting tachycardia range; assess fever, pain, dehydration and other causes.','در حالت استراحت ضربان سریع؛ تب، درد، کم‌آبی و علت‌های دیگر بررسی شود.'],['Other / custom','Enter value and unit manually.','مقدار و واحد را دستی وارد کنید.']],
- Temp:[['36.1–37.2 °C','Typical adult temperature range; method and time of day affect results.','محدوده معمول بزرگسال؛ روش و زمان اندازه‌گیری اثر دارد.'],['37.3–37.9 °C','May be mildly elevated; interpret by measurement site and symptoms.','ممکن است کمی بلند باشد؛ محل اندازه‌گیری و علایم در نظر گرفته شود.'],['≥38.0 °C','Fever range in many clinical settings; assess age, symptoms and risk factors.','در بسیاری موارد در محدوده تب؛ سن، علایم و عوامل خطر بررسی شود.'],['<36.0 °C','Below usual range; repeat and assess exposure, illness and clinical condition.','پایین‌تر از حد معمول؛ تکرار و وضعیت عمومی بررسی شود.'],['Other / custom','Enter measured temperature and unit.','حرارت اندازه‌گیری‌شده و واحد را وارد کنید.']],
- SpO2:[['95–100%','Usual range for many healthy adults at sea level; consider baseline and altitude.','برای بسیاری بزرگسالان سالم در سطح بحر معمول؛ وضعیت قبلی و ارتفاع مهم است.'],['92–94%','Lower than expected for many adults; repeat and assess symptoms/context.','برای بسیاری بزرگسالان پایین‌تر از انتظار؛ تکرار و علایم بررسی شود.'],['≤91%','Potentially serious low reading; verify signal and urgently assess the patient.','ممکن است کاهش جدی باشد؛ سیگنال تأیید و بیمار عاجل ارزیابی شود.'],['Other / custom','Enter value and oxygen/support context.','مقدار و وضعیت اکسیجن/حمایت را وارد کنید.']],
- BW:[['Weight (kg)','Enter measured weight in kilograms.','وزن اندازه‌گیری‌شده را به کیلوگرام وارد کنید.'],['Other / custom','Enter value and unit manually.','مقدار و واحد را دستی وارد کنید.']],
- 'Chief Complaints':[['Fever','Record onset, duration and associated symptoms.','شروع، مدت و علایم همراه ثبت شود.'],['Cough','Record duration, sputum and associated symptoms.','مدت، خلط و علایم همراه ثبت شود.'],['Headache','Record onset, severity and red-flag symptoms.','شروع، شدت و علایم هشدار ثبت شود.'],['Abdominal pain','Record site, onset, severity and associated symptoms.','محل، شروع، شدت و علایم همراه ثبت شود.'],['Other / custom','Type the patient’s own complaint.','شکایت مریض را دستی بنویسید.']],
- 'O/E':[['General examination','Document objective findings and relevant negatives.','یافته‌های عینی و موارد منفی مرتبط ثبت شود.'],['Cardiovascular examination','Document pulse, heart sounds and relevant findings.','نبض، صداهای قلب و یافته‌های مرتبط ثبت شود.'],['Respiratory examination','Document work of breathing and chest findings.','وضعیت تنفس و یافته‌های قفسه سینه ثبت شود.'],['Other / custom','Type examination findings.','یافته‌های معاینه را دستی بنویسید.']],
- Advice:[['Hydration advice','Individualize to the patient’s condition and restrictions.','مطابق وضعیت و محدودیت‌های مریض تنظیم شود.'],['Return precautions','Document warning symptoms and when to seek urgent care.','علایم هشدار و زمان مراجعه عاجل توضیح داده شود.'],['Follow-up advice','Specify a clinician-selected follow-up interval.','زمان مراجعه بعدی توسط داکتر تعیین شود.'],['Other / custom','Type individualized advice.','توصیه اختصاصی را دستی بنویسید.']]
+ BP:seq(['70/40','75/45','80/50','85/55','90/60','90/65','95/60','95/65','100/60','100/65','105/65','105/70','110/70','110/75','115/70','115/75','120/80','125/80','130/80','130/85','130/90','135/85','140/90','140/100','150/110','160/100','160/110','170/110','180/120','200/130']),
+ HR:seq(['35 bpm','40 bpm','45 bpm','50 bpm','55 bpm','58 bpm','60 bpm','65 bpm','70 bpm','75 bpm','80 bpm','85 bpm','90 bpm','95 bpm','100 bpm','105 bpm','110 bpm','115 bpm','120 bpm','125 bpm','130 bpm','140 bpm','150 bpm','160 bpm','180 bpm']),
+ Temp:seq(['34.0 °C','34.5 °C','35.0 °C','35.5 °C','35.8 °C','36.0 °C','36.2 °C','36.4 °C','36.6 °C','36.8 °C','37.0 °C','37.2 °C','37.4 °C','37.6 °C','37.8 °C','38.0 °C','38.2 °C','38.5 °C','38.8 °C','39.0 °C','39.2 °C','39.5 °C','40.0 °C','40.5 °C','41.0 °C']),
+ SpO2:seq(['70%','75%','80%','82%','84%','86%','88%','89%','90%','91%','92%','93%','94%','95%','96%','97%','98%','99%','100%','90% (on oxygen)','91% (on oxygen)','92% (on oxygen)','94% (on oxygen)','96% (on oxygen)','98% (on oxygen)']),
+ BW:seq(['30 kg','35 kg','40 kg','45 kg','50 kg','55 kg','60 kg','65 kg','70 kg','75 kg','80 kg','85 kg','90 kg','95 kg','100 kg','105 kg','110 kg','115 kg','120 kg','125 kg','130 kg','140 kg','150 kg','160 kg','180 kg']),
+ RR:seq(['6/min','8/min','10/min','11/min','12/min','13/min','14/min','15/min','16/min','17/min','18/min','19/min','20/min','21/min','22/min','23/min','24/min','25/min','26/min','28/min','30/min','32/min','35/min','40/min','45/min']),
+ Height:seq(['120 cm','130 cm','140 cm','145 cm','150 cm','152 cm','155 cm','158 cm','160 cm','162 cm','165 cm','168 cm','170 cm','172 cm','175 cm','178 cm','180 cm','182 cm','185 cm','188 cm','190 cm','195 cm','200 cm','205 cm','210 cm']),
+ BMI:seq(['14','15','16','17','18','18.5','19','20','21','22','23','24','24.9','25','26','27','28','29','30','31','32','35','38','40','45']),
+ 'Pain score':seq(['0/10','1/10','2/10','3/10','4/10','5/10','6/10','7/10','8/10','9/10','10/10','Mild','Moderate','Severe','No pain','Intermittent','Constant','Burning','Sharp','Dull','Throbbing','Cramping','Stabbing','Pressure','Radiating']),
+ GCS:seq(['3/15','4/15','5/15','6/15','7/15','8/15','9/15','10/15','11/15','12/15','13/15','14/15','15/15','E1V1M1','E2V2M2','E3V3M3','E4V4M4','E4V5M5','E4V5M6','Alert','Drowsy','Confused','Responds to voice','Responds to pain','Unresponsive']),
+ RBS:seq(['40 mg/dL','50 mg/dL','60 mg/dL','70 mg/dL','80 mg/dL','90 mg/dL','100 mg/dL','110 mg/dL','120 mg/dL','130 mg/dL','140 mg/dL','150 mg/dL','160 mg/dL','180 mg/dL','200 mg/dL','220 mg/dL','250 mg/dL','280 mg/dL','300 mg/dL','350 mg/dL','400 mg/dL','450 mg/dL','500 mg/dL','550 mg/dL','600 mg/dL']),
+ FBS:seq(['40 mg/dL','50 mg/dL','60 mg/dL','65 mg/dL','70 mg/dL','75 mg/dL','80 mg/dL','85 mg/dL','90 mg/dL','95 mg/dL','100 mg/dL','105 mg/dL','110 mg/dL','115 mg/dL','120 mg/dL','125 mg/dL','130 mg/dL','140 mg/dL','150 mg/dL','160 mg/dL','180 mg/dL','200 mg/dL','220 mg/dL','250 mg/dL','300 mg/dL']),
+ HbA1c:seq(['4.0%','4.5%','5.0%','5.5%','5.7%','5.8%','6.0%','6.2%','6.5%','6.8%','7.0%','7.2%','7.5%','8.0%','8.5%','9.0%','9.5%','10.0%','10.5%','11.0%','11.5%','12.0%','12.5%','13.0%','14.0%']),
+ 'Chief Complaints':seq(['Fever','Cough','Headache','Chest pain','Abdominal pain','Vomiting','Diarrhea','Constipation','Shortness of breath','Dizziness','Fatigue','Weakness','Back pain','Joint pain','Sore throat','Runny nose','Nasal congestion','Rash','Itching','Dysuria','Frequency','Loss of appetite','Weight loss','Swelling','Other']),
+ 'O/E':seq(['General: normal','Pallor','Jaundice','Cyanosis','Clubbing','Lymphadenopathy','Pedal edema','Dehydrated','Chest: clear','Wheeze','Crackles','Heart: normal sounds','Murmur','Abdomen: soft','Abdominal tenderness','Guarding','Neurology: normal','Power reduced','Alert and oriented','Drowsy','Rash present','No rash','ENT: normal','Not examined','Other']),
+ Advice:seq(['Adequate oral fluids','Rest','Return if symptoms worsen','Follow-up as scheduled','Medication as prescribed','Dietary advice given','Wound care explained','Monitor temperature','Monitor blood pressure','Monitor blood glucose','Avoid strenuous activity','Hand hygiene','ORS advice','Return for review','Emergency precautions explained','Avoid known trigger','Smoking cessation discussed','Diet modification discussed','Exercise advice given','Sleep hygiene discussed','Keep symptom diary','Complete investigations','Bring reports at follow-up','Referral advised','Other'])
 };
+
 
 const DEF={set:{doctor:'Doctor name\nSpecialty',foot:'Take medicines as directed. Follow up if symptoms persist.',head:'',footImg:'',headH:35,footH:20,fs:11,m:8,lw:32,swap:false,t1:'Clinical Record',t2:'℞ Medicines',
 fields:['BP','HR','Temp','SpO2','BW','Chief Complaints','O/E','Advice']},
 meds:[],lists:{'Chief Complaints':'Fever\nCough\nHeadache\nAbdominal pain\nWeakness','Advice':'','Instructions':['Before meal','After meal','With meal','With water','At night','Morning, before meal','Morning, after meal','Noon, before meal','Noon, after meal','At night, before meal','At night, after meal'].join('\n')},rx:[],next:1,draft:null};
 let db;try{db=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('crx')||'{}'))}catch(e){db=structuredClone(DEF)}
-const S=db.set;S.headW??=100;S.footW??=100;S.lang??='en';
+const S=db.set;S.headW??=100;S.footW??=100;S.lang??='en';S.patientLabels??={name:'Name',gender:'Gender',age:'Age',address:'Address',date:'Date',rx:'RX Code'};
 const FAI=['قبل از غذا','بعد از غذا','همراه غذا','همراه آب','از طرف شب','صبح قبل از غذا','صبح بعد از غذا','چاشت قبل از غذا','چاشت بعد از غذا','شب قبل از غذا','شب بعد از غذا'];
 if(!db.lists.Instructions.includes(FAI[0]))db.lists.Instructions+='\n'+FAI.join('\n');
 const FA=Object.fromEntries(`Prescription=نسخه
@@ -162,7 +166,11 @@ Settings=تنظیمات
 About=درباره
 New=جدید
 Save=ذخیره
-Print / PDF=چاپ / PDF
+Print=چاپ
+Save PDF=ذخیره PDF
+Save record=ذخیره نسخه
+Gender:=جنسیت:
+RX Code:=کود نسخه:
 Name:=نام:
 Age:=سن:
 Sex:=جنس:
@@ -270,23 +278,23 @@ function toggleLang(){S.lang=S.lang=='fa'?'en':'fa';save();go(page)}
 function save(){try{localStorage.setItem('crx',JSON.stringify(db));return true}catch(e){alert('Not saved: storage is full. Back up now and use smaller photos.');return false}}
 const blank=()=>({id:'',no:'',pid:'',date:day(),name:'',age:'',sex:'',add:'',allergy:'',imp:'',notes:'',f:{},m:[{}],history:[]});
 let cur=db.draft||blank(),page='Prescription';
-let uiZoom=1;function setZoom(v){uiZoom=Math.max(.7,Math.min(1.5,Math.round(v*100)/100));document.documentElement.style.setProperty('--ui-zoom',uiZoom);const b=$('#zoom-label');if(b)b.textContent=Math.round(uiZoom*100)+'%'}function changeZoom(d){setZoom(uiZoom+d)}function fitScreen(){const p=$('#paper');if(p){const available=window.innerWidth-34;setZoom(Math.min(1,available/p.offsetWidth));}else setZoom(Math.min(1,window.innerWidth/1180));}window.addEventListener('resize',()=>{if(uiZoom<.75)fitScreen()});
+let uiZoom=1;function setZoom(v){uiZoom=Math.max(.55,Math.min(1.6,Math.round(v*100)/100));document.documentElement.style.setProperty('--paper-zoom',uiZoom);const b=$('#zoom-label');if(b)b.textContent=Math.round(uiZoom*100)+'%'}function changeZoom(d){setZoom(uiZoom+d)}function fitScreen(){const p=$('#paper');if(p){const available=window.innerWidth-42;setZoom(Math.min(1,available/(210/25.4*96)));}else setZoom(1);}
 const PAGES=['Prescription','Manager','Dashboard','Medicines','Lists','Settings','About'];
-function go(p){page=p;$('#nav').innerHTML=PAGES.map(x=>`<button class="${x==p?'on':''}" onclick="go('${x}')">${x}</button>`).join('')+`<button onclick="toggleLang()">${S.lang=='fa'?'English':'دری'}</button><div class="zoom-tools"><button title="Zoom out" onclick="changeZoom(-0.1)">−</button><button title="Reset zoom" onclick="setZoom(1)" id="zoom-label">100%</button><button title="Zoom in" onclick="changeZoom(0.1)">+</button><button title="Fit application to screen" onclick="fitScreen()">Fit screen</button></div>`;$('#nav').dir=$('#app').dir=S.lang=='fa'?'rtl':'ltr';$('#app').lang=S.lang;
+function go(p){page=p;$('#nav').innerHTML=PAGES.map(x=>`<button class="${x==p?'on':''}" onclick="go('${x}')">${x}</button>`).join('')+`<button onclick="toggleLang()">${S.lang=='fa'?'English':'دری'}</button><div class="zoom-tools"><button title="Zoom out" onclick="changeZoom(-0.1)">−</button><button title="Reset zoom" onclick="setZoom(1)" id="zoom-label">100%</button><button title="Zoom in" onclick="changeZoom(0.1)">+</button><button title="Fit prescription to screen" onclick="fitScreen()">Fit prescription</button></div><button class="close-page" title="Close this page" onclick="go('Prescription')">✕</button>`;$('#nav').dir=$('#app').dir=S.lang=='fa'?'rtl':'ltr';$('#app').lang=S.lang;
 $('#dm').innerHTML=db.meds.map(m=>`<option value="${esc(m.n)}">${esc(m.form+' '+m.str)}</option>`).join('');
 $('#di').innerHTML=db.lists.Instructions.split('\n').map(x=>`<option value="${esc(x)}">`).join('');V[p]()}
 const ed=(k,v,ph='')=>`<div contenteditable="plaintext-only" dir="auto" data-k="${esc(k)}" data-ph="${ph}">${esc(v)}</div>`;
-const inp=(k,v,w,x='')=>`<label style="flex:${w}">${k[0]}: <input data-p="${k[1]}" value="${esc(v)}" dir="auto" ${x}></label>`;
+const inp=(k,v,w,x='')=>`<label style="min-width:0">${k[0]}: <input data-p="${k[1]}" value="${esc(v)}" dir="auto" ${x}></label>`;
 const V={
-Prescription(){const c=cur;$('#app').innerHTML=`<div class="bar"><button onclick="fresh()">New</button><select id="tp"></select><button onclick="loadTpl()">Load template</button><button onclick="delTpl()">Delete template</button><input id="tn" placeholder="Template name"><button onclick="saveTpl()">Save template</button><button class="main" onclick="keep()">Save</button><button onclick="print_()">Print / PDF</button></div><div class="warn" id="w"></div>
+Prescription(){const c=cur;$('#app').innerHTML=`<div class="bar"><button onclick="fresh()">New</button><select id="tp"></select><button onclick="loadTpl()">Load template</button><button onclick="delTpl()">Delete template</button><input id="tn" placeholder="Template name"><button onclick="saveTpl()">Save template</button><button class="main" onclick="keep()">Save record</button><button onclick="print_()">Print</button><button onclick="savePDF_()">Save PDF</button></div><div class="warn" id="w"></div>
 <div id="paper" dir="ltr" class="${S.swap?'swap':''}" style="--fs:${S.fs}pt;--m:${S.m}mm;--lw:${S.lw}%">
 ${S.head?`<img class="img" src="${S.head}" style="height:${S.headH}mm;width:${S.headW}%;margin:0 auto">`:`<div class="head">${esc(S.doctor)}</div>`}
-<div class="pt">${inp(['Name','name'],c.name,3)}${inp(['Age','age'],c.age,1)}${inp(['Sex','sex'],c.sex,1)}${inp(['Add','add'],c.add,2)}${inp(['Date','date'],c.date,2,'type="date"')}<label>Rx No: <b>${c.no||'auto'}</b></label><label>Patient: <b>${c.pid||'auto'}</b></label>${inp(['Allergy','allergy'],c.allergy,2)}</div>
-<div class="f"><b>Impression</b>${ed('imp',c.imp)}</div>
-<div class="body"><div class="left"><h3>${esc(S.t1)}</h3>${S.fields.map(l=>{const opts=CLINICAL_PRESETS[l]||db.lists[l]?.trim()?.split('\n').filter(Boolean).map(x=>[x,'',''])||[['Other / custom','Enter your own clinical result below.','نتیجه کلینیکی دلخواه را در پایین بنویسید.']];return `<div class="f"><b>${esc(l)}</b>${opts.length?`<div class="clinical-tools"><select class="no" data-clinical-choice="${esc(l)}"><option value="">${S.lang=='fa'?'انتخاب نتیجه آماده / Select result':'Select a result / انتخاب نتیجه'}</option>${opts.map((o,i)=>`<option value="${i}">${esc(o[0])}</option>`).join('')}</select><input class="no clinical-reason" data-clinical-reason="${esc(l)}" placeholder="${S.lang=='fa'?'علت / توضیح داکتر (قابل ویرایش)':'Medical reason / doctor note (editable)'}"><small class="clinical-explain">${S.lang=='fa'?'نتیجه را انتخاب کنید؛ سپس مقدار و توضیح را ویرایش کنید. / Choose a result, then edit the value and clinical note.':'Choose a result, then edit the value and clinical note. / نتیجه را انتخاب کنید و مقدار و توضیح را ویرایش کنید.'}</small></div>`:''}${ed('f.'+l,c.f[l])}</div>`}).join('')}</div>
+<div class="pt">${inp([S.patientLabels.name,'name'],c.name,2)}${inp([S.patientLabels.gender,'sex'],c.sex,1)}${inp([S.patientLabels.age,'age'],c.age,1)}${inp([S.patientLabels.address,'add'],c.add,1.5)}${inp([S.patientLabels.date,'date'],c.date,1,'type="date"')}<label>${esc(S.patientLabels.rx)}: <b>${c.no||'auto'}</b></label></div>
+
+<div class="body"><div class="left"><h3>${esc(S.t1)}</h3>${S.fields.map(l=>{const opts=CLINICAL_PRESETS[l]||(db.lists[l]?.trim()?seq(db.lists[l].trim().split('\n').filter(Boolean)):null);return `<div class="f"><b>${esc(l)}</b>${opts?`<div class="clinical-tools"><select class="no" data-clinical-choice="${esc(l)}"><option value="">Select result / انتخاب نتیجه</option>${opts.map((o,i)=>`<option value="${i}">${esc(o[0])}</option>`).join('')}</select></div>`:''}${ed('f.'+l,c.f[l])}</div>`}).join('')}</div>
 <div class="right"><h3>${esc(S.t2)}</h3><table class="med"><tr><th style="width:9%">Form</th><th>Medicine</th><th style="width:15%">Strength</th><th style="width:11%">Dosage</th><th style="width:11%">Days</th><th style="width:8%">Qty</th><th class="no" style="width:5%"></th></tr>
 ${c.m.map((m,i)=>`<tr data-i="${i}" class="${m.n?'':'empty'}">${['form','n','str','dose','dur','qty'].map(k=>`<td><input data-m="${k}" value="${esc(m[k])}" dir="auto" ${k=='n'?'list="dm" placeholder="Choose or type"':''}>${k=='n'?`<input data-m="ins" value="${esc(m.ins)}" list="di" dir="auto" placeholder="Instruction">`:''}</td>`).join('')}<td class="no"><button onclick="cur.m.splice(${i},1);go(page)">×</button></td></tr>`).join('')}</table>
-<button class="no" onclick="cur.m.push({});go(page)">Add medicine</button><h3>Clinical notes</h3>${ed('notes',c.notes)}<div class="sign">Doctor’s signature</div></div></div>
+<button class="no" onclick="cur.m.push({});go(page)">Add medicine</button><div class="sign">Doctor’s signature</div></div></div>
 ${S.footImg?`<img class="img" src="${S.footImg}" style="height:${S.footH}mm;width:${S.footW}%;margin:0 auto">`:`<div class="foot">${esc(S.foot)}</div>`}</div>`;check()},
 Manager(){$('#app').innerHTML=`<div class="box"><input id="q" placeholder="Search name, Rx No or patient code" oninput="rows()" style="width:100%"><table id="t"></table></div>`;rows()},
 Dashboard(){const n=new Date(),ago=i=>day(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i,12)),cnt=d=>db.rx.filter(r=>r.date==d).length,t=cnt(ago(0)),y=cnt(ago(1)),col=(a,b)=>a>b?'#15803d':a<b?'#c0182b':'#64748b';
@@ -297,7 +305,7 @@ Medicines(){$('#app').innerHTML=`<div class="box"><p>One medicine per line: Name
 Lists(){$('#app').innerHTML=`<div class="box">${[...new Set(['Instructions',...S.fields])].map(l=>`<h3>${esc(l)}</h3><textarea data-l="${esc(l)}" rows="4" dir="auto" style="width:100%">${esc(db.lists[l])}</textarea>`).join('')}<p>One ready item per line. Changes save automatically.</p></div>`},
 Settings(){const num=(k,l,a,b)=>`<tr><td>${l}</td><td><input type="number" min="${a}" max="${b}" value="${S[k]}" data-s="${k}"></td></tr>`,tx=(k,l)=>`<tr><td>${l}</td><td><textarea data-s="${k}" dir="auto">${esc(S[k])}</textarea></td></tr>`,
 pic=(k,l)=>`<tr><td>${l}</td><td><input type="file" accept="image/*" onchange="photo(this,'${k}')"> <button onclick="S.${k}='';save();go(page)">Remove</button> ${S[k]?'Photo added':''}</td></tr>`;
-$('#app').innerHTML=`<div class="box"><table>${pic('head','Header photo')}${num('headH','Header height (mm)',10,80)}${num('headW','Header width (%)',20,100)}${pic('footImg','Footer photo')}${num('footH','Footer height (mm)',8,60)}${num('footW','Footer width (%)',20,100)}${tx('doctor','Doctor text (without header photo)')}${tx('foot','Footer text (without footer photo)')}${num('fs','Text size',8,16)}${num('m','Page margin (mm)',0,20)}${num('lw','Clinical column width (%)',20,50)}${tx('t1','Left title')}${tx('t2','Right title')}<tr><td>Clinical record side</td><td><button onclick="S.swap=!S.swap;save();go(page)">${S.swap?'Right':'Left'} (change)</button></td></tr></table>
+$('#app').innerHTML=`<div class="box"><h3>Patient header labels</h3><table>${Object.entries(S.patientLabels).map(([k,v])=>`<tr><td>${k.toUpperCase()} title</td><td><input value="${esc(v)}" onchange="S.patientLabels['${k}']=this.value;save()"></td></tr>`).join('')}</table><table>${pic('head','Header photo')}${num('headH','Header height (mm)',10,80)}${num('headW','Header width (%)',20,100)}${pic('footImg','Footer photo')}${num('footH','Footer height (mm)',8,60)}${num('footW','Footer width (%)',20,100)}${tx('doctor','Doctor text (without header photo)')}${tx('foot','Footer text (without footer photo)')}${num('fs','Text size',8,16)}${num('m','Page margin (mm)',0,20)}${num('lw','Clinical column width (%)',20,50)}${tx('t1','Left title')}${tx('t2','Right title')}<tr><td>Clinical record side</td><td><button onclick="S.swap=!S.swap;save();go(page)">${S.swap?'Right':'Left'} (change)</button></td></tr></table>
 <div class="section-kicker">20 additional clinical services / ۲۰ بخش اضافی کلینیکی</div><p>Enable the sections your clinic uses. Enabled sections appear in every clinical record and remain editable by the doctor.</p><div class="service-grid">${EXTRA_FIELDS.map(([key,en,fa])=>`<label class="service-option"><input type="checkbox" ${S.fields.includes(key)?'checked':''} onchange="toggleClinicalField('${key}',this.checked)"><span><b>${en}</b><small>${fa}</small></span></label>`).join('')}</div><h3>Clinical record fields</h3><table>${S.fields.map((l,i)=>`<tr><td><input value="${esc(l)}" onchange="ren(${i},this.value)"></td><td><button onclick="mv(${i},-1)">↑</button> <button onclick="mv(${i},1)">↓</button> <button onclick="S.fields.splice(${i},1);save();go(page)">Remove</button></td></tr>`).join('')}</table><button onclick="S.fields.push('New field '+(S.fields.length+1));save();go(page)">Add field</button>
 <p class="pharma-source-warning"><b>Clinical reference notice:</b> Preset ranges are brief documentation aids, not diagnoses or treatment instructions. Interpret observations using age, pregnancy status, altitude, symptoms, repeated measurements and local clinical guidelines. The doctor can always type or edit any result.</p><h3>Backup</h3><button onclick="backup()">Download backup</button> <button onclick="ipc.invoke('restore')">Restore backup</button>
 <h3>Printing</h3><p>In the print window choose your printer, paper A4, scale 100, margins None. If an edge is cut, increase Page margin. If your paper already has a printed header and footer, leave both photos and texts empty and set the margin to fit.</p></div>`},
@@ -305,13 +313,13 @@ About(){$('#app').innerHTML=`<div class="box"><h2>ClinicRx Prescription</h2><p>H
 function rows(){const q=$('#q').value.toLowerCase();$('#t').innerHTML=db.rx.filter(r=>(r.name+r.no+r.pid).toLowerCase().includes(q)).reverse().map(r=>`<tr><td>${r.no}<br>${r.pid}</td><td dir="auto">${esc(r.name)}<br>${r.date}</td><td><button onclick="open_('${r.id}')">Open / edit</button> <button onclick="open_('${r.id}',1)">New visit</button> <button onclick="del('${r.id}')">Delete</button></td></tr>`).join('')||'<tr><td>No prescriptions found.</td></tr>'}
 function medRows(){const q=$('#mq').value.toLowerCase();$('#mt').innerHTML=db.meds.map((m,i)=>[m,i]).filter(([m])=>m.n.toLowerCase().includes(q)).slice(0,100).map(([m,i])=>`<tr><td>${esc(m.n)}</td><td>${esc(m.form)}</td><td>${esc(m.str)}</td><td><button onclick="db.meds.splice(${i},1);save();go(page)">Remove</button></td></tr>`).join('')+`<tr><td>${db.meds.length} saved</td></tr>`}
 function addMeds(){for(const l of $('#nm').value.split('\n')){const[n,form='',str='']=l.split('|').map(x=>x.trim());if(n&&!db.meds.some(m=>m.n==n&&m.form==form&&m.str==str))db.meds.push({n,form,str})}save();go(page)}
-function check(){const n=cur.m.map(m=>(m.n||'').trim().toLowerCase()).filter(Boolean),p=$('#paper'),a=[];if(new Set(n).size<n.length)a.push('The same medicine is written twice.');if(cur.allergy)a.push('Patient has an allergy: '+cur.allergy);if(p.offsetHeight>1135)a.push('This prescription is longer than one A4 page.');$('#w').textContent=a.join(' ')}
+function check(){const n=cur.m.map(m=>(m.n||'').trim().toLowerCase()).filter(Boolean),p=$('#paper'),a=[];if(new Set(n).size<n.length)a.push('The same medicine is written twice.');if(cur.allergy)a.push('Patient has an allergy: '+cur.allergy);$('#w').textContent=a.join(' ')}
 function touch(){db.draft=cur;save()}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 if(d.p)cur[d.p]=t.value;else if(d.k){const v=t.innerText.trim()?t.innerText:'';if(!v)t.textContent='';d.k.startsWith('f.')?cur.f[d.k.slice(2)]=v:cur[d.k]=v}
 else if(d.m){const tr=t.closest('tr'),m=cur.m[tr.dataset.i];m[d.m]=t.value;if(d.m=='n'){tr.className=t.value?'':'empty';const x=db.meds.find(x=>x.n==t.value);if(x)for(const k of['form','str']){m[k]=x[k];tr.querySelector(`[data-m=${k}]`).value=x[k]}}}
 else if(d.l){db.lists[d.l]=t.value;return save()}else return;touch();check()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.clinicalChoice!==undefined&&t.value!==''){const l=d.clinicalChoice,opts=CLINICAL_PRESETS[l]||db.lists[l]?.trim()?.split('\n').filter(Boolean).map(x=>[x,'',''])||[['Other / custom','Enter your own clinical result below.','نتیجه کلینیکی دلخواه را در پایین بنویسید.']],o=opts[+t.value];if(o){const area=$(`[data-k=\"f.${l}\"]`);if(area){const reason=o[1]||'';area.textContent=[o[0],reason].filter(Boolean).join(' — ');cur.f[l]=area.textContent;touch()}const note=$(`[data-clinical-reason=\"${l}\"]`);if(note)note.value=o[1]||'';const hint=t.parentElement.querySelector('small');if(hint)hint.textContent=[o[1],o[2]].filter(Boolean).join('\n');}}if(d.clinicalReason!==undefined){const l=d.clinicalReason,area=$(`[data-k=\"f.${l}\"]`);if(area){const base=area.textContent.split(' — ')[0];area.textContent=[base,t.value].filter(Boolean).join(' — ');cur.f[l]=area.textContent;touch()}}if(d.add&&t.value){const l=d.add;cur.f[l]=(cur.f[l]?cur.f[l]+'\n':'')+t.value;touch();go(page)}if(d.s){S[d.s]=t.type=='number'?Math.min(+t.max,Math.max(+t.min,+t.value||0)):t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.clinicalChoice!==undefined&&t.value!==''){const l=d.clinicalChoice,opts=CLINICAL_PRESETS[l]||seq((db.lists[l]||'').trim().split('\n').filter(Boolean)),o=opts[+t.value],area=$(`[data-k="f.${l}"]`);if(o&&area){area.textContent=o[0];cur.f[l]=o[0];touch();check()}}if(d.add&&t.value){const l=d.add;cur.f[l]=(cur.f[l]?cur.f[l]+'\n':'')+t.value;touch();go(page)}if(d.s){S[d.s]=t.type=='number'?Math.min(+t.max,Math.max(+t.min,+t.value||0)):t.value;save()}});
 function keep(){if(!cur.name.trim())return alert('Write the patient name first.'),false;const c=structuredClone(cur),old=db.rx.findIndex(r=>r.id==c.id),n=db.next;
 if(old<0){c.id=String(Date.now());c.no='RX-'+String(n).padStart(6,'0');c.pid=c.pid||'P-'+String(n).padStart(6,'0');db.rx.push(c);db.next++}
 else{const{history,...prev}=db.rx[old];c.history=[...history,prev];db.rx[old]=c}
@@ -338,6 +346,7 @@ save=()=>{put('crx',{set:S,lists:db.lists});return true};
 touch=()=>put('crxdraft',cur);
 backup=()=>ipc.invoke('backup');
 print_=async()=>{if(!cur.name.trim())return say('Write the patient name first.');if(await keep())setTimeout(()=>ipc.invoke('print', 'A4'),300)};
+savePDF_=async()=>{if(!cur.name.trim())return say('Write the patient name first.');if(!(await keep()))return;const r=await ipc.invoke('save-pdf');if(r?.success)say('PDF saved');else if(r?.reason)say('PDF not saved: '+r.reason)};
 async function meds(){db.meds=(await all('SELECT * FROM meds ORDER BY generic')).map(m=>({id:m.id,n:m.brand?m.generic+' ('+m.brand+')':m.generic,cls:m.cls||'',form:m.form||'',str:m.strengths||'',use:m.usage||''}))}
 addMeds=async()=>{for(const l of $('#nm').value.split('\n')){const[n,form='',str='']=l.split('|').map(x=>x.trim());if(n)await run('INSERT OR IGNORE INTO meds(generic,form,strengths) VALUES(?,?,?)',[n,form,str])}await meds();go(page)};
 async function delMed(i){if(!confirm('Delete this medicine?'))return;await run('DELETE FROM meds WHERE id=?',[db.meds[i].id]);await meds();medRows()}

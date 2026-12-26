@@ -87,3 +87,6 @@ The supplied original application uses Electron renderer Node integration and a 
 - In **Settings**, enable any of 20 optional clinical record sections (respiratory rate, height, BMI, pain score, GCS, glucose, HbA1c, ECG, laboratory tests, imaging, diagnosis, plan, follow-up, referral and history fields).
 - In the clinical record, choose a suggested result from a dropdown, review its English and Dari note, and edit the clinical text freely. Doctors can always type a custom value.
 - Clinical presets are documentation aids only. Confirm measurements and interpret them using the patient's context and local clinical guidance.
+
+### Version 1.5.0 notes
+Prescription zoom affects only the white A4 prescription sheet. Print and PDF export reset the sheet to 100% A4. Clinical dropdowns insert only the selected result; editable clinical fields remain available. PDF export and printing are separate actions.
