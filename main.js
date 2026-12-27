@@ -37,6 +37,7 @@ ipcMain.handle('preview', async () => {
     return true;
   } catch { return false; }
 });
+ipcMain.handle('win', (e, a) => a === 'min' ? win.minimize() : app.quit());
 ipcMain.handle('backup', async () => {
   const r = await dialog.showSaveDialog(win, { defaultPath: `clinic-backup-${Date.now()}.db` });
   if (r.canceled) return false;
