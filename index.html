@@ -223,4 +223,4 @@ if(k=='dose'||k=='dur'){const d=(m.dose||'').match(/([\d.]+)\s*[×x*]\s*([\d.]+)
 const h=await get('hdr'),f=await get('ftr'),o=JSON.parse(await get('fields')||'[]');if(h)S.doctor=h;if(f)S.foot=f;for(const x of o)if(x.s&&!S.fields.includes(x.n))S.fields.push(x.n)}
 const d=await get('crxdraft');cur=d?JSON.parse(d):blank();await meds();await history_();
 const l=await ipc.invoke('license');lic=l.licensed?'License':'Trial: '+Math.floor(l.left/3600e3)+'h';go('Prescription')})();
-</script><script src="designer.js"></script><script src="upgrade.js"></script><script src="design.js"></script><script src="fix.js"></script><script src="style.js"></script></body></html>
+</script><script src="designer.js"></script><script src="upgrade.js"></script><script src="design.js"></script><script src="fix.js"></script><script src="style.js"></script><script src="more.js"></script></body></html>
