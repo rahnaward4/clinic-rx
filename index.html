@@ -1,13 +1,226 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prescription A4 Pro – Professional Offline Prescription System</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>℞</text></svg>" />
-  </head>
-  <body class="bg-slate-100">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClinicRx Prescription</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dfe6e8;color:#000;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px}
+nav,.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#0b4f5c}.bar{background:none;justify-content:center}
+button,.btn{font:inherit;padding:6px 12px;border:1px solid #0b4f5c;background:#fff;color:#0b4f5c;border-radius:4px;cursor:pointer}
+button.on,button.main{background:#f2b134;color:#000;border-color:#f2b134}
+input,select,textarea{font:inherit;padding:5px;border:1px solid #9ab;max-width:100%;background:#fff;color:#000}
+.box{max-width:900px;margin:10px auto;background:#fff;padding:16px;overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:4px;vertical-align:top}.box td{border-bottom:1px solid #ccd}
+#paper{width:210mm;min-height:296mm;margin:0 auto 20px;background:#fff;display:flex;flex-direction:column;padding:var(--m);font-size:var(--fs)}
+#paper input,#paper select{border:0;border-bottom:1px dotted #aaa;padding:1px;width:100%}#paper input::-webkit-calendar-picker-indicator{opacity:.3}
+.img{width:100%;display:block;object-fit:contain}.head{text-align:center;border-bottom:2px solid #0b4f5c;padding-bottom:6px;white-space:pre-line;font-weight:600}
+.pt{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 0;border-bottom:1px solid #0b4f5c}.pt label{display:flex;gap:3px;align-items:baseline}
+.body{display:flex;flex:1}.left{width:var(--lw);padding:6px 8px 6px 0;border-right:2px solid #0b4f5c}.right{flex:1;min-width:0;padding:6px 0 6px 8px}
+.swap .body{flex-direction:row-reverse}.swap .left{border:0;border-left:2px solid #0b4f5c;padding:6px 0 6px 8px}.swap .right{padding:6px 8px 6px 0}
+h3{font-size:1.15em;margin:4px 0;color:#0b4f5c}.f{margin-bottom:8px}.f b{display:block}[contenteditable]{min-height:1.4em;white-space:pre-wrap;border-bottom:1px dotted #aaa}
+[data-ph]:empty:before{content:attr(data-ph);color:#999}.med input{font-size:inherit}th{font-size:.85em;border-bottom:1px solid #000}
+.sign{margin:30px 0 4px auto;width:45%;border-top:1px solid #000;text-align:center}.foot{text-align:center;border-top:1px solid #0b4f5c;white-space:pre-line}
+.warn{color:#b00020;font-weight:600;text-align:center}.stat{display:inline-block;min-width:150px;margin:6px;padding:10px;border:1px solid #9ab}.stat b{font-size:28px;display:block}
+.bars{display:flex;gap:8px;align-items:flex-end;height:200px}.bars div{flex:1;text-align:center}.bars i{display:block}
+@media print{@page{size:A4;margin:0}body{background:#fff}nav,.bar,.no,.warn{display:none!important}#paper{margin:0;width:210mm}#paper input,[contenteditable]{border:0!important}input::placeholder{color:transparent}[data-ph]:empty:before{content:""}input::-webkit-calendar-picker-indicator{display:none}tr,.f{break-inside:avoid}.empty{display:none}}
+</style></head><body>
+<nav id="nav"></nav><div id="msg" class="warn"></div><datalist id="ds"></datalist><main id="app"></main><datalist id="dm"></datalist><datalist id="di"></datalist>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const DEF={set:{doctor:'Doctor name\nSpecialty',foot:'Take medicines as directed. Follow up if symptoms persist.',head:'',footImg:'',headH:35,footH:20,fs:11,m:8,lw:32,swap:false,t1:'Clinical Record',t2:'℞ Medicines',
+fields:['BP','HR','Temp','SpO2','BW','Chief Complaints','O/E','Advice']},
+meds:[],lists:{'Chief Complaints':'Fever\nCough\nHeadache\nAbdominal pain\nWeakness','Advice':'','Instructions':['Before meal','After meal','With meal','With water','At night','Morning, before meal','Morning, after meal','Noon, before meal','Noon, after meal','At night, before meal','At night, after meal'].join('\n')},rx:[],next:1,draft:null};
+let db;try{db=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('crx')||'{}'))}catch(e){db=structuredClone(DEF)}
+const S=db.set;S.headW??=100;S.footW??=100;S.lang??='en';
+const FAI=['قبل از غذا','بعد از غذا','همراه غذا','همراه آب','از طرف شب','صبح قبل از غذا','صبح بعد از غذا','چاشت قبل از غذا','چاشت بعد از غذا','شب قبل از غذا','شب بعد از غذا'];
+if(!db.lists.Instructions.includes(FAI[0]))db.lists.Instructions+='\n'+FAI.join('\n');
+const FA=Object.fromEntries(`Prescription=نسخه
+Manager=مدیریت نسخه‌ها
+Dashboard=داشبورد
+Medicines=ادویه
+Lists=فهرست‌ها
+Settings=تنظیمات
+About=درباره
+New=جدید
+Save=ذخیره
+Print / PDF=چاپ / PDF
+Name:=نام:
+Age:=سن:
+Sex:=جنس:
+Add:=آدرس:
+Date:=تاریخ:
+Rx No:=نمبر نسخه:
+Patient:=کود مریض:
+Allergy:=حساسیت:
+auto=خودکار
+Impression=تشخیص
+Clinical Record=معلومات کلینیکی
+℞ Medicines=℞ ادویه
+BP=فشار خون
+HR=ضربان قلب
+Temp=حرارت
+BW=وزن
+Chief Complaints=شکایات اصلی
+O/E=معاینه
+Advice=توصیه‌ها
+Instructions=هدایات
++ saved=+ آماده
+Form=شکل
+Medicine=دوا
+Strength=قوت
+Dosage=مقدار
+Days=روز
+Qty=تعداد
+Add medicine=افزودن دوا
+Choose or type=انتخاب یا تایپ کنید
+Instruction=هدایت
+Clinical notes=یادداشت کلینیکی
+Doctor’s signature=امضای داکتر
+Take medicines as directed. Follow up if symptoms persist.=ادویه را طبق هدایت بگیرید. اگر تکلیف ادامه داشت، مراجعه کنید.
+Search name, Rx No or patient code=جستجوی نام، نمبر نسخه یا کود مریض
+Open / edit=باز کردن / اصلاح
+New visit=مراجعه جدید
+Delete=حذف
+No prescriptions found.=نسخه‌ای یافت نشد.
+Last 7 days=۷ روز اخیر
+This month=این ماه
+Prescriptions per day. Green: more than the day before. Red: fewer.=نسخه‌های هر روز. سبز: بیشتر از روز قبل. سرخ: کمتر.
+One medicine per line: Name | Form | Strength. You can paste many lines.=هر دوا در یک سطر: نام | شکل | قوت. چند سطر را یکجا هم می‌توانید وارد کنید.
+Add medicines=افزودن ادویه
+Search medicines=جستجوی ادویه
+Remove=حذف
+One ready item per line. Changes save automatically.=هر مورد در یک سطر. تغییرات خودکار ذخیره می‌شود.
+Header photo=عکس سربرگ
+Header height (mm)=ارتفاع سربرگ (mm)
+Header width (%)=عرض سربرگ (%)
+Footer photo=عکس پاورقی
+Footer height (mm)=ارتفاع پاورقی (mm)
+Footer width (%)=عرض پاورقی (%)
+Doctor text (without header photo)=متن داکتر (بدون عکس سربرگ)
+Footer text (without footer photo)=متن پاورقی (بدون عکس)
+Text size=اندازه متن
+Page margin (mm)=حاشیه صفحه (mm)
+Clinical column width (%)=عرض ستون کلینیکی (%)
+Left title=عنوان ستون کلینیکی
+Right title=عنوان ادویه
+Clinical record side=سمت معلومات کلینیکی
+Clinical record fields=بخش‌های معلومات کلینیکی
+Add field=افزودن بخش
+Backup=نسخه پشتیبان
+Download backup=دانلود پشتیبان
+Restore backup=برگرداندن پشتیبان
+Printing=چاپ
+In the print window choose your printer, paper A4, scale 100, margins None. If an edge is cut, increase Page margin. If your paper already has a printed header and footer, leave both photos and texts empty and set the margin to fit.=در پنجره چاپ، پرنتر، کاغذ A4، مقیاس 100 و حاشیه None را انتخاب کنید. اگر کنارها قطع شد، حاشیه صفحه را زیاد کنید. اگر کاغذ سربرگ و پاورقی چاپ‌شده دارد، عکس‌ها و متن‌ها را خالی بگذارید.
+Helps doctors write clear, readable prescriptions quickly, keep patient history and print on A4. It works without internet: records stay on this computer. Back them up regularly to a USB drive.=به داکتران کمک می‌کند نسخه‌های خوانا را سریع بنویسند، سابقه مریض را نگه دارند و روی A4 چاپ کنند. بدون انترنت کار می‌کند و معلومات در همین کمپیوتر می‌ماند. منظم روی فلش پشتیبان بگیرید.
+Developer:=سازنده:
+Contact:=تماس:
+Write the patient name first.=اول نام مریض را بنویسید.
+This prescription is not saved. Start a new one?=این نسخه ذخیره نشده. نسخه جدید شروع شود؟
+Delete this prescription permanently?=این نسخه برای همیشه حذف شود؟
+Replace all current data with this backup?=تمام معلومات فعلی با این پشتیبان عوض شود؟
+This file is not a ClinicRx backup.=این فایل پشتیبان ClinicRx نیست.
+The same medicine is written twice.=یک دوا دو بار نوشته شده.
+This prescription is longer than one A4 page.=نسخه از یک صفحه A4 بیشتر است.
+Not saved: storage is full. Back up now and use smaller photos.=ذخیره نشد: حافظه پر است. پشتیبان بگیرید و عکس کوچک‌تر استفاده کنید.`.split('\n').map(l=>l.split('=')));
+const T=s=>S.lang!='fa'?s:FA[s]??s.replace('Patient has an allergy:','مریض حساسیت دارد:').replace(/^Today \(yesterday (\d+)\)$/,'امروز (دیروز $1)').replace(/^(\d+) saved$/,'$1 ذخیره شده').replace('Photo added','عکس اضافه شد').replace(/^(Left|Right) \(change\)$/,(m,a)=>(a=='Left'?'چپ':'راست')+' (تغییر)').replace('The same medicine is written twice.',FA['The same medicine is written twice.']).replace('This prescription is longer than one A4 page.',FA['This prescription is longer than one A4 page.']);
+function translate(){if(S.lang!='fa')return;const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,textarea,[contenteditable],option:not([value=""])'))continue;const t=n.nodeValue.trim(),r=t&&T(t);if(r&&r!=t)n.nodeValue=n.nodeValue.replace(t,r)}
+for(const e of $$('[placeholder]'))e.placeholder=T(e.placeholder)}
+new MutationObserver(translate).observe(document.body,{childList:true,subtree:true});
+for(const k of['alert','confirm']){const f=window[k].bind(window);window[k]=m=>f(T(m))}
+function toggleLang(){S.lang=S.lang=='fa'?'en':'fa';save();go(page)}
+function save(){try{localStorage.setItem('crx',JSON.stringify(db));return true}catch(e){alert('Not saved: storage is full. Back up now and use smaller photos.');return false}}
+const blank=()=>({id:'',no:'',pid:'',date:day(),name:'',age:'',sex:'',add:'',allergy:'',imp:'',notes:'',f:{},m:[{}],history:[]});
+let cur=db.draft||blank(),page='Prescription';
+const PAGES=['Prescription','Manager','Dashboard','Medicines','Lists','Settings','About'];
+function go(p){page=p;$('#nav').innerHTML=PAGES.map(x=>`<button class="${x==p?'on':''}" onclick="go('${x}')">${x}</button>`).join('')+`<button onclick="toggleLang()">${S.lang=='fa'?'English':'دری'}</button>`;$('#nav').dir=$('#app').dir=S.lang=='fa'?'rtl':'ltr';$('#app').lang=S.lang;
+$('#dm').innerHTML=db.meds.map(m=>`<option value="${esc(m.n)}">${esc(m.form+' '+m.str)}</option>`).join('');
+$('#di').innerHTML=db.lists.Instructions.split('\n').map(x=>`<option value="${esc(x)}">`).join('');V[p]()}
+const ed=(k,v,ph='')=>`<div contenteditable="plaintext-only" dir="auto" data-k="${esc(k)}" data-ph="${ph}">${esc(v)}</div>`;
+const inp=(k,v,w,x='')=>`<label style="flex:${w}">${k[0]}: <input data-p="${k[1]}" value="${esc(v)}" dir="auto" ${x}></label>`;
+const V={
+Prescription(){const c=cur;$('#app').innerHTML=`<div class="bar"><button onclick="fresh()">New</button><select id="tp"></select><button onclick="loadTpl()">Load template</button><button onclick="delTpl()">Delete template</button><input id="tn" placeholder="Template name"><button onclick="saveTpl()">Save template</button><button class="main" onclick="keep()">Save</button><button onclick="print_()">Print / PDF</button></div><div class="warn" id="w"></div>
+<div id="paper" dir="ltr" class="${S.swap?'swap':''}" style="--fs:${S.fs}pt;--m:${S.m}mm;--lw:${S.lw}%">
+${S.head?`<img class="img" src="${S.head}" style="height:${S.headH}mm;width:${S.headW}%;margin:0 auto">`:`<div class="head">${esc(S.doctor)}</div>`}
+<div class="pt">${inp(['Name','name'],c.name,3)}${inp(['Age','age'],c.age,1)}${inp(['Sex','sex'],c.sex,1)}${inp(['Add','add'],c.add,2)}${inp(['Date','date'],c.date,2,'type="date"')}<label>Rx No: <b>${c.no||'auto'}</b></label><label>Patient: <b>${c.pid||'auto'}</b></label>${inp(['Allergy','allergy'],c.allergy,2)}</div>
+<div class="f"><b>Impression</b>${ed('imp',c.imp)}</div>
+<div class="body"><div class="left"><h3>${esc(S.t1)}</h3>${S.fields.map(l=>`<div class="f"><b>${esc(l)}</b>${ed('f.'+l,c.f[l])}${db.lists[l]?.trim()?`<select class="no" data-add="${esc(l)}"><option value="">+ saved</option>${db.lists[l].split('\n').filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>
+<div class="right"><h3>${esc(S.t2)}</h3><table class="med"><tr><th style="width:9%">Form</th><th>Medicine</th><th style="width:15%">Strength</th><th style="width:11%">Dosage</th><th style="width:11%">Days</th><th style="width:8%">Qty</th><th class="no" style="width:5%"></th></tr>
+${c.m.map((m,i)=>`<tr data-i="${i}" class="${m.n?'':'empty'}">${['form','n','str','dose','dur','qty'].map(k=>`<td><input data-m="${k}" value="${esc(m[k])}" dir="auto" ${k=='n'?'list="dm" placeholder="Choose or type"':''}>${k=='n'?`<input data-m="ins" value="${esc(m.ins)}" list="di" dir="auto" placeholder="Instruction">`:''}</td>`).join('')}<td class="no"><button onclick="cur.m.splice(${i},1);go(page)">×</button></td></tr>`).join('')}</table>
+<button class="no" onclick="cur.m.push({});go(page)">Add medicine</button><h3>Clinical notes</h3>${ed('notes',c.notes)}<div class="sign">Doctor’s signature</div></div></div>
+${S.footImg?`<img class="img" src="${S.footImg}" style="height:${S.footH}mm;width:${S.footW}%;margin:0 auto">`:`<div class="foot">${esc(S.foot)}</div>`}</div>`;check()},
+Manager(){$('#app').innerHTML=`<div class="box"><input id="q" placeholder="Search name, Rx No or patient code" oninput="rows()" style="width:100%"><table id="t"></table></div>`;rows()},
+Dashboard(){const n=new Date(),ago=i=>day(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i,12)),cnt=d=>db.rx.filter(r=>r.date==d).length,t=cnt(ago(0)),y=cnt(ago(1)),col=(a,b)=>a>b?'#15803d':a<b?'#c0182b':'#64748b';
+const w=[6,5,4,3,2,1,0].map(i=>[ago(i),cnt(ago(i)),cnt(ago(i+1))]),max=Math.max(1,...w.map(x=>x[1]));
+const stat=(l,v,c='#000')=>`<div class="stat">${l}<b style="color:${c}">${v}</b></div>`;
+$('#app').innerHTML=`<div class="box">${stat('Today (yesterday '+y+')',t,col(t,y))}${stat('Last 7 days',w.reduce((a,x)=>a+x[1],0))}${stat('This month',db.rx.filter(r=>r.date.slice(0,7)==day().slice(0,7)).length)}<p>Prescriptions per day. Green: more than the day before. Red: fewer.</p><div class="bars">${w.map(([d,v,p])=>`<div>${v}<i style="height:${v/max*150}px;background:${col(v,p)}"></i>${d.slice(5)}</div>`).join('')}</div></div>`},
+Medicines(){$('#app').innerHTML=`<div class="box"><p>One medicine per line: Name | Form | Strength. You can paste many lines.</p><textarea id="nm" rows="4" style="width:100%" placeholder="Name | Tab | 500 mg"></textarea><button onclick="addMeds()">Add medicines</button><p><input id="mq" placeholder="Search medicines" oninput="medRows()" style="width:100%"></p><table id="mt"></table></div>`;medRows()},
+Lists(){$('#app').innerHTML=`<div class="box">${[...new Set(['Instructions',...S.fields])].map(l=>`<h3>${esc(l)}</h3><textarea data-l="${esc(l)}" rows="4" dir="auto" style="width:100%">${esc(db.lists[l])}</textarea>`).join('')}<p>One ready item per line. Changes save automatically.</p></div>`},
+Settings(){const num=(k,l,a,b)=>`<tr><td>${l}</td><td><input type="number" min="${a}" max="${b}" value="${S[k]}" data-s="${k}"></td></tr>`,tx=(k,l)=>`<tr><td>${l}</td><td><textarea data-s="${k}" dir="auto">${esc(S[k])}</textarea></td></tr>`,
+pic=(k,l)=>`<tr><td>${l}</td><td><input type="file" accept="image/*" onchange="photo(this,'${k}')"> <button onclick="S.${k}='';save();go(page)">Remove</button> ${S[k]?'Photo added':''}</td></tr>`;
+$('#app').innerHTML=`<div class="box"><table>${pic('head','Header photo')}${num('headH','Header height (mm)',10,80)}${num('headW','Header width (%)',20,100)}${pic('footImg','Footer photo')}${num('footH','Footer height (mm)',8,60)}${num('footW','Footer width (%)',20,100)}${tx('doctor','Doctor text (without header photo)')}${tx('foot','Footer text (without footer photo)')}${num('fs','Text size',8,16)}${num('m','Page margin (mm)',0,20)}${num('lw','Clinical column width (%)',20,50)}${tx('t1','Left title')}${tx('t2','Right title')}<tr><td>Clinical record side</td><td><button onclick="S.swap=!S.swap;save();go(page)">${S.swap?'Right':'Left'} (change)</button></td></tr></table>
+<h3>Clinical record fields</h3><table>${S.fields.map((l,i)=>`<tr><td><input value="${esc(l)}" onchange="ren(${i},this.value)"></td><td><button onclick="mv(${i},-1)">↑</button> <button onclick="mv(${i},1)">↓</button> <button onclick="S.fields.splice(${i},1);save();go(page)">Remove</button></td></tr>`).join('')}</table><button onclick="S.fields.push('New field '+(S.fields.length+1));save();go(page)">Add field</button>
+<h3>Backup</h3><button onclick="backup()">Download backup</button> <button onclick="ipc.invoke('restore')">Restore backup</button>
+<h3>Printing</h3><p>In the print window choose your printer, paper A4, scale 100, margins None. If an edge is cut, increase Page margin. If your paper already has a printed header and footer, leave both photos and texts empty and set the margin to fit.</p></div>`},
+About(){$('#app').innerHTML=`<div class="box"><h2>ClinicRx Prescription</h2><p>Helps doctors write clear, readable prescriptions quickly, keep patient history and print on A4. It works without internet: records stay on this computer. Back them up regularly to a USB drive.</p><p><b>Developer:</b> Latif Amani, Mazar-e-Sharif, Afghanistan<br><b>Contact:</b> 0790441007</p></div>`}};
+function rows(){const q=$('#q').value.toLowerCase();$('#t').innerHTML=db.rx.filter(r=>(r.name+r.no+r.pid).toLowerCase().includes(q)).reverse().map(r=>`<tr><td>${r.no}<br>${r.pid}</td><td dir="auto">${esc(r.name)}<br>${r.date}</td><td><button onclick="open_('${r.id}')">Open / edit</button> <button onclick="open_('${r.id}',1)">New visit</button> <button onclick="del('${r.id}')">Delete</button></td></tr>`).join('')||'<tr><td>No prescriptions found.</td></tr>'}
+function medRows(){const q=$('#mq').value.toLowerCase();$('#mt').innerHTML=db.meds.map((m,i)=>[m,i]).filter(([m])=>m.n.toLowerCase().includes(q)).slice(0,100).map(([m,i])=>`<tr><td>${esc(m.n)}</td><td>${esc(m.form)}</td><td>${esc(m.str)}</td><td><button onclick="db.meds.splice(${i},1);save();go(page)">Remove</button></td></tr>`).join('')+`<tr><td>${db.meds.length} saved</td></tr>`}
+function addMeds(){for(const l of $('#nm').value.split('\n')){const[n,form='',str='']=l.split('|').map(x=>x.trim());if(n&&!db.meds.some(m=>m.n==n&&m.form==form&&m.str==str))db.meds.push({n,form,str})}save();go(page)}
+function check(){const n=cur.m.map(m=>(m.n||'').trim().toLowerCase()).filter(Boolean),p=$('#paper'),a=[];if(new Set(n).size<n.length)a.push('The same medicine is written twice.');if(cur.allergy)a.push('Patient has an allergy: '+cur.allergy);if(p.offsetHeight>1135)a.push('This prescription is longer than one A4 page.');$('#w').textContent=a.join(' ')}
+function touch(){db.draft=cur;save()}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+if(d.p)cur[d.p]=t.value;else if(d.k){const v=t.innerText.trim()?t.innerText:'';if(!v)t.textContent='';d.k.startsWith('f.')?cur.f[d.k.slice(2)]=v:cur[d.k]=v}
+else if(d.m){const tr=t.closest('tr'),m=cur.m[tr.dataset.i];m[d.m]=t.value;if(d.m=='n'){tr.className=t.value?'':'empty';const x=db.meds.find(x=>x.n==t.value);if(x)for(const k of['form','str']){m[k]=x[k];tr.querySelector(`[data-m=${k}]`).value=x[k]}}}
+else if(d.l){db.lists[d.l]=t.value;return save()}else return;touch();check()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.add&&t.value){const l=d.add;cur.f[l]=(cur.f[l]?cur.f[l]+'\n':'')+t.value;touch();go(page)}if(d.s){S[d.s]=t.type=='number'?Math.min(+t.max,Math.max(+t.min,+t.value||0)):t.value;save()}});
+function keep(){if(!cur.name.trim())return alert('Write the patient name first.'),false;const c=structuredClone(cur),old=db.rx.findIndex(r=>r.id==c.id),n=db.next;
+if(old<0){c.id=String(Date.now());c.no='RX-'+String(n).padStart(6,'0');c.pid=c.pid||'P-'+String(n).padStart(6,'0');db.rx.push(c);db.next++}
+else{const{history,...prev}=db.rx[old];c.history=[...history,prev];db.rx[old]=c}
+cur=structuredClone(c);db.draft=cur;const ok=save();go('Prescription');return ok}
+function print_(){if(keep())setTimeout(()=>print(),300)}
+function fresh(){if(cur.name&&!cur.id&&!confirm('This prescription is not saved. Start a new one?'))return;cur=blank();touch();go('Prescription')}
+function open_(id,again){const r=db.rx.find(r=>r.id==id);cur=structuredClone(r);if(again)Object.assign(cur,{id:'',no:'',date:day(),history:[]});touch();go('Prescription')}
+function del(id){if(confirm('Delete this prescription permanently?')){db.rx=db.rx.filter(r=>r.id!=id);if(cur.id==id){cur=blank();db.draft=cur}save();rows()}}
+function ren(i,v){v=v.trim();const o=S.fields[i];if(v&&!S.fields.includes(v)){S.fields[i]=v;db.lists[v]=db.lists[o]||'';for(const r of[...db.rx,cur])if(r.f[o]){r.f[v]=r.f[o];delete r.f[o]}save()}go(page)}
+function mv(i,d){const j=i+d,a=S.fields;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];save();go(page)}}
+function photo(el,k){const f=el.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,1600/im.width);c.width=im.width*r;c.height=im.height*r;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const o=S[k];S[k]=c.toDataURL('image/jpeg',.9);if(!save())S[k]=o;go(page)};im.src=URL.createObjectURL(f)}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='ClinicRx-backup-'+day()+'.json';a.click()}
+function restore(el){el.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.set||!Array.isArray(d.rx))throw 0;if(confirm('Replace all current data with this backup?')){localStorage.setItem('crx',JSON.stringify(d));location.reload()}}).catch(()=>alert('This file is not a ClinicRx backup.'))}
+
+const ipc=require('electron').ipcRenderer,all=(q,p)=>ipc.invoke('all',q,p),run=(q,p)=>ipc.invoke('run',q,p);
+let timer,asked='',lic='License';
+const say=m=>{$('#msg').textContent=T(m);clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',5000)};
+window.alert=say;window.confirm=m=>{if(asked==m){asked='';return true}asked=m;say(T(m)+' '+T('Click again to confirm.'));setTimeout(()=>asked='',5000);return false};
+Object.assign(FA,{'Load template':'آوردن نمونه','Delete template':'حذف نمونه','Save template':'ذخیره نمونه','Template name':'نام نمونه','License':'لایسنس','Click again to confirm.':'برای تایید دوباره کلیک کنید.'});
+const put=(k,v)=>run('INSERT OR REPLACE INTO settings VALUES(?,?)',[k,JSON.stringify(v)]).catch(()=>say('Not saved. Check the license.'));
+const get=async k=>(await all('SELECT value FROM settings WHERE key=?',[k]))[0]?.value;
+save=()=>{put('crx',{set:S,lists:db.lists});return true};
+touch=()=>put('crxdraft',cur);
+backup=()=>ipc.invoke('backup');
+print_=async()=>{if(!cur.name.trim())return say('Write the patient name first.');if(await keep())setTimeout(()=>ipc.invoke('print'),300)};
+async function meds(){db.meds=(await all('SELECT * FROM meds ORDER BY generic')).map(m=>({id:m.id,n:m.brand?m.generic+' ('+m.brand+')':m.generic,form:m.form||'',str:m.strengths||'',use:m.usage||''}))}
+addMeds=async()=>{for(const l of $('#nm').value.split('\n')){const[n,form='',str='']=l.split('|').map(x=>x.trim());if(n)await run('INSERT OR IGNORE INTO meds(generic,form,strengths) VALUES(?,?,?)',[n,form,str])}await meds();go(page)};
+async function delMed(i){if(!confirm('Delete this medicine?'))return;await run('DELETE FROM meds WHERE id=?',[db.meds[i].id]);await meds();medRows()}
+const baseRows=medRows;medRows=()=>{baseRows();$('#mt').innerHTML=$('#mt').innerHTML.replace(/db\.meds\.splice\((\d+),1\);save\(\);go\(page\)/g,'delMed($1)')};
+async function history_(){db.rx=(await all('SELECT rx.id,rx.code,rx.date,rx.data,p.name,p.age,p.sex FROM rx LEFT JOIN patients p ON p.code=rx.code ORDER BY rx.id')).map(r=>{const d=JSON.parse(r.data),n=d.v2||{...blank(),name:r.name||'',age:r.age||'',sex:r.sex||'',notes:[d.vit,d.clin].filter(Boolean).join('\n'),m:(d.lines||[]).map(l=>({n:l.m,dose:l.d,qty:l.q,ins:l.u}))};return{...n,id:r.id,pid:r.code,date:n.date&&d.v2?n.date:r.date,no:'RX-'+String(r.id).padStart(6,'0'),history:d.history||[]}})}
+let busy=false;
+keep=async()=>{if(!cur.name.trim()){say('Write the patient name first.');return false}if(busy)return false;busy=true;try{
+const old=db.rx.find(r=>r.id==cur.id);let code=cur.pid;
+if(!code)code=(await all('SELECT MAX(COALESCE(MAX(code),400),400)+1 c FROM patients'))[0].c;
+await run('INSERT OR IGNORE INTO patients(code,name,created) VALUES(?,?,?)',[code,cur.name,day()]);
+await run('UPDATE patients SET name=?,age=?,sex=? WHERE code=?',[cur.name,cur.age,cur.sex,code]);
+const{history,...v2}={...cur,pid:code};let h=[];if(old){const{history:x,...prev}=old;h=[...x,prev]}
+const data=JSON.stringify({v2,history:h,lines:cur.m.filter(m=>m.n).map(m=>({m:m.n,d:m.dose||'',q:m.qty||'',u:m.ins||''})),vit:'',clin:cur.notes});
+if(old)await run('UPDATE rx SET code=?,date=?,data=? WHERE id=?',[code,cur.date,data,old.id]);else await run('INSERT INTO rx(code,date,data) VALUES(?,?,?)',[code,cur.date,data]);
+await history_();const id=old?old.id:Math.max(...db.rx.map(r=>r.id));cur=structuredClone(db.rx.find(r=>r.id==id));await touch();go('Prescription');say('Saved');return true}catch(e){say('Not saved. Check the license.');return false}finally{busy=false}};
+del=async id=>{if(!confirm('Delete this prescription permanently?'))return;await run('DELETE FROM rx WHERE id=?',[+id]);await history_();if(cur.id==id){cur=blank();touch()}rows()};
+async function tpls(){const t=await all('SELECT name FROM templates ORDER BY name');if($('#tp'))$('#tp').innerHTML=t.map(x=>`<option>${esc(x.name)}</option>`).join('')}
+async function saveTpl(){const n=$('#tn').value.trim();if(!n)return say('Template name');await run('INSERT OR REPLACE INTO templates VALUES(?,?)',[n,JSON.stringify({m:cur.m,notes:cur.notes})]);await tpls();say('Saved')}
+async function loadTpl(){const[t]=await all('SELECT data FROM templates WHERE name=?',[$('#tp').value]);if(!t)return;const d=JSON.parse(t.data);cur.m=d.m||d.lines.map(l=>({n:l.m,dose:l.d,qty:l.q,ins:l.u}));cur.notes=d.notes??d.clin??'';touch();go('Prescription')}
+async function delTpl(){if(!confirm('Delete template'))return;await run('DELETE FROM templates WHERE name=?',[$('#tp').value]);tpls()}
+const baseGo=go;go=p=>{baseGo(p);const b=document.createElement('button');b.textContent=lic;b.onclick=()=>location.href='license.html';$('#nav').append(b);if(p=='Prescription')tpls()};
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.m;if(!k)return;const tr=t.closest('tr'),m=cur.m[tr.dataset.i],set=(f,v)=>{m[f]=v;tr.querySelector(`[data-m=${f}]`).value=v};
+if(k=='n'){const x=db.meds.find(x=>x.n==t.value);if(x){const a=x.str.split(',').map(z=>z.trim());set('str',a[0]);if(!m.ins)set('ins',x.use);$('#ds').innerHTML=a.map(z=>`<option value="${esc(z)}">`).join('');tr.querySelector('[data-m=str]').setAttribute('list','ds')}}
+if(k=='dose'||k=='dur'){const d=(m.dose||'').match(/([\d.]+)\s*[×x*]\s*([\d.]+)/);if(d&&+m.dur)set('qty',Math.ceil(d[1]*d[2]*m.dur))}touch()});
+(async()=>{const c=await get('crx');if(c){const d=JSON.parse(c);Object.assign(S,d.set);if(!S.layouts[S.layout])S.layout=Object.keys(S.layouts)[0];db.lists=d.lists}else{
+const h=await get('hdr'),f=await get('ftr'),o=JSON.parse(await get('fields')||'[]');if(h)S.doctor=h;if(f)S.foot=f;for(const x of o)if(x.s&&!S.fields.includes(x.n))S.fields.push(x.n)}
+const d=await get('crxdraft');cur=d?JSON.parse(d):blank();await meds();await history_();
+const l=await ipc.invoke('license');lic=l.licensed?'License':'Trial: '+Math.floor(l.left/3600e3)+'h';go('Prescription')})();
+</script><script src="designer.js"></script><script src="upgrade.js"></script><script src="design.js"></script><script src="fix.js"></script><script src="style.js"></script><script src="more.js"></script></body></html>
